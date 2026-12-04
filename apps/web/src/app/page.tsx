@@ -9,6 +9,9 @@ export default function Home() {
         Stage 1 is in development: a coach workspace for recording client screening, assessments,
         programmes, sessions and progress. This environment holds synthetic test data only.
       </p>
+      <a href="/login" className="w-fit rounded-lg bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800">
+        Coach sign in
+      </a>
       <p className="text-sm text-zinc-600">
         ClientFit OS supports general fitness and wellness coaching. It does not diagnose, treat or
         monitor any medical condition and does not replace advice from a qualified health professional.
