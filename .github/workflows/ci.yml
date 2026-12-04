@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -w @clientfit/calculators
+      - run: npm run typecheck -w @clientfit/calculators
+      - run: npm run build -w @clientfit/api
+      - run: npm run lint -w @clientfit/web
+      - run: npm run build -w @clientfit/web
