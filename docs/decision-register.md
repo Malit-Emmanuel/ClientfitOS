@@ -127,7 +127,7 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 ## 6. What Phase 0 now produces
 
 1. ~~Repository, Supabase, Vercel and Railway development projects~~ — done 4 Dec 2026 (§5). Staging environments to be added before real data.
-2. Supabase Auth: disable public sign-ups, enable MFA, create Emmanuel's owner account.
+2. Supabase Auth: **sign-ups stay open** (decision 4 Dec 2026) so other users can register later. A new account gets no organisation and no role, so it sees nothing until Emmanuel approves it. Enable MFA for coaches; create Emmanuel's owner account.
 3. Requirements specification and data dictionary for Stage 1 (coach-entered), with `entered_by` / `source` on every record.
 4. Clickable wireframes of the coach workspace, focused on fast data entry on phone and laptop.
 5. Consent form (English + Swahili) for in-person consent.
