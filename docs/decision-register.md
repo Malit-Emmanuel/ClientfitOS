@@ -38,7 +38,7 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 
 | Area | Decision |
 | --- | --- |
-| Code | New GitHub repository `clientfit` (owner: Malit-Emmanuel). All code pushed there; branches + pull requests; automated tests run before merge. |
+| Code | GitHub repository **`Malit-Emmanuel/ClientfitOS`** (public — never commit keys or client data). All code pushed there; branches + pull requests; GitHub Actions CI runs tests and builds. |
 | Web hosting | Vercel — Next.js app, region `fra1` (Frankfurt). Preview deployment for each pull request. |
 | Data | Supabase — PostgreSQL with row-level security, Auth with MFA, private Storage, `pgvector` for the AI evidence library (Realtime for chat from Stage 2). Region: Frankfurt (eu-central-1). |
 | Always-on services | Railway — NestJS API, AI gateway, background workers (reports, scheduled analytics; reminders from Stage 2), Redis. Region: EU West (Amsterdam). |
@@ -111,14 +111,23 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 
 **F-4 — Messaging providers (Stage 2):** email, SMS, WhatsApp Business. Status: deferred.
 
-**F-5 — gymos26 security fixes** (default logins, localStorage-only gate) while it remains online. Status: Open — awaiting Emmanuel's go-ahead.
+**F-5 — gymos26 security fixes.** Done in pull request https://github.com/Malit-Emmanuel/gymos26/pull/2 (4 Dec 2026). After merging: check Firebase Auth for an `admin@izone.com` account, disable self sign-up, publish `firestore.rules`. Status: awaiting Emmanuel's merge.
 
 ---
 
-## 5. What Phase 0 now produces
+## 5. Environment inventory (set up 4 Dec 2026)
 
-1. Create the `clientfit` repository, branch rules and project board.
-2. Create Supabase (Frankfurt), Vercel and Railway (EU West) projects for dev and staging on free tiers.
+| Service | Resource | Region | Notes |
+| --- | --- | --- | --- |
+| GitHub | `Malit-Emmanuel/ClientfitOS`, branch `main` | — | Monorepo: `apps/web`, `apps/api`, `packages/calculators`, `supabase/migrations`, `docs` |
+| Supabase | Project `clientfit-dev` (ref `vxwbpxndtrvpmfnnvrex`), org FUEGO HOLDINGS, free tier | eu-central-1 (Frankfurt) | Stage 1 schema, RLS on every table, private `client-files` bucket; security advisor clean; synthetic data only |
+| Vercel | Project `clientfit-os` (team Emmanuel Malit's projects), root `apps/web` | fra1 (Frankfurt) | Auto-deploys on push; Supabase URL and publishable key set |
+| Railway | Project `clientfit-os`, environment `development`, service `api` | europe-west4 (Amsterdam) | Auto-deploys on push; health check `/v1/health`; no public domain yet |
+
+## 6. What Phase 0 now produces
+
+1. ~~Repository, Supabase, Vercel and Railway development projects~~ — done 4 Dec 2026 (§5). Staging environments to be added before real data.
+2. Supabase Auth: disable public sign-ups, enable MFA, create Emmanuel's owner account.
 3. Requirements specification and data dictionary for Stage 1 (coach-entered), with `entered_by` / `source` on every record.
 4. Clickable wireframes of the coach workspace, focused on fast data entry on phone and laptop.
 5. Consent form (English + Swahili) for in-person consent.
