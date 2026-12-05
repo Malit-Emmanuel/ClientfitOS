@@ -16,7 +16,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const { data: client } = await supabase.from("clients").select("*").eq("id", id).maybeSingle();
   if (!client) notFound();
 
-  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }] = await Promise.all([
+  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }, { data: programmes }] = await Promise.all([
     getReadiness(id),
     supabase.from("consent_records").select("id, purpose, notice_version, language, method, granted_at, withdrawn_at, evidence_path").eq("client_id", id).order("granted_at", { ascending: false }),
     supabase.from("screenings").select("id, instrument_version, outcome, restrictions, screened_at, valid_until, outcome_overridden, override_reason, form_path").eq("client_id", id).order("screened_at", { ascending: false }),
@@ -24,6 +24,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     supabase.from("client_equipment").select("environment, equipment, space_notes").eq("client_id", id),
     supabase.from("measurements").select("type_code, value, unit, measured_at, quality_flag").eq("client_id", id).eq("is_current", true).order("measured_at", { ascending: false }),
     supabase.from("measurement_types").select("code, name_en"),
+    supabase.from("programmes").select("id, title, version, status").eq("client_id", id).in("status", ["active", "draft"]).order("created_at", { ascending: false }),
   ]);
   const typeName = new Map((types ?? []).map((t) => [t.code, t.name_en]));
   const latestByType = new Map<string, NonNullable<typeof latestMeasures>[number]>();
@@ -121,6 +122,28 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             ))}
           </ul>
         ) : null}
+      </section>
+
+      <section className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-zinc-900">Programmes</h2>
+          <div className="flex gap-2">
+            <Link href={`/coach/clients/${id}/programmes`} className={secondaryButton}>All</Link>
+            <Link href={`/coach/clients/${id}/programmes/new`} className={primaryButton}>New programme</Link>
+          </div>
+        </div>
+        {programmes?.length ? (
+          <ul className="mt-3 flex flex-col gap-2 text-sm">
+            {programmes.map((p) => (
+              <li key={p.id} className="flex items-center gap-2">
+                <StatusBadge tone={p.status === "active" ? "green" : "amber"}>{p.status}</StatusBadge>
+                <Link href={`/coach/clients/${id}/programmes/${p.id}`} className="font-medium text-emerald-800 underline">{p.title} (v{p.version})</Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-zinc-700">No active or draft programme.</p>
+        )}
       </section>
 
       <section className={card}>

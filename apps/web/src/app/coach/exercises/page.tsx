@@ -44,7 +44,8 @@ export default async function ExercisesPage({
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="text-2xl font-bold text-zinc-900">Exercise library</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link href="/coach/exercises/new" className="rounded-full bg-emerald-700 px-3 py-1 text-sm font-semibold text-white">+ Add exercise</Link>
           <Link href={link({ lang: undefined })} className={chip(!sw)}>English</Link>
           <Link href={link({ lang: "sw" })} className={chip(sw)}>Kiswahili</Link>
         </div>
@@ -75,9 +76,12 @@ export default async function ExercisesPage({
                 <h2 className="text-base font-semibold text-zinc-900">{sw ? x.name_sw ?? x.name_en : x.name_en}</h2>
                 <p className="text-sm text-zinc-600">{sw ? x.name_en : x.name_sw}</p>
               </div>
-              <span className="whitespace-nowrap rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-800">
-                {LEVELS[x.difficulty ?? 1]}
-              </span>
+              <div className="flex flex-col items-end gap-1">
+                <span className="whitespace-nowrap rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-800">
+                  {LEVELS[x.difficulty ?? 1]}
+                </span>
+                <Link href={`/coach/exercises/${x.id}/edit`} className="text-xs text-emerald-800 underline">Edit</Link>
+              </div>
             </div>
             <p className="mt-2 text-sm text-zinc-800">{sw ? x.cues_sw ?? x.cues_en : x.cues_en}</p>
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-zinc-600">
