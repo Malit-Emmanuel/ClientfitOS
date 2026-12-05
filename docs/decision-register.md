@@ -38,7 +38,7 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 
 | Area | Decision |
 | --- | --- |
-| Code | GitHub repository **`Malit-Emmanuel/ClientfitOS`** (public — never commit keys or client data). All code pushed there; branches + pull requests; GitHub Actions CI runs tests and builds. |
+| Code | GitHub repository **`Malit-Emmanuel/ClientfitOS`** (public — never commit keys or client data). Claude pushes each finished step directly to `main` through the GitHub connection in Claude (decision 5 Dec 2026, replacing the review-first rule of 4 Dec). Every push runs GitHub Actions CI and deploys to Vercel and Railway; database migrations are applied to the dev database with each step. |
 | Web hosting | Vercel — Next.js app, region `fra1` (Frankfurt). Preview deployment for each pull request. |
 | Data | Supabase — PostgreSQL with row-level security, Auth with MFA, private Storage, `pgvector` for the AI evidence library (Realtime for chat from Stage 2). Region: Frankfurt (eu-central-1). |
 | Always-on services | Railway — NestJS API, AI gateway, background workers (reports, scheduled analytics; reminders from Stage 2), Redis. Region: EU West (Amsterdam). |

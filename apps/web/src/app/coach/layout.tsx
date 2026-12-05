@@ -8,11 +8,12 @@ export default async function CoachLayout({ children }: { children: ReactNode })
   const coach = await requireCoach();
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-zinc-200 bg-white">
+      <header className="border-b border-zinc-200 bg-white print:hidden">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/coach" className="text-sm font-bold uppercase tracking-widest text-emerald-700">ClientFit OS</Link>
           <nav className="flex items-center gap-4 text-sm">
             <Link href="/coach" className="font-medium text-zinc-800 hover:text-emerald-800">Home</Link>
+            <Link href="/coach/clients" className="font-medium text-zinc-800 hover:text-emerald-800">Clients</Link>
             <Link href="/coach/exercises" className="font-medium text-zinc-800 hover:text-emerald-800">Exercises</Link>
             <form action="/auth/signout" method="post">
               <button type="submit" className="font-medium text-zinc-600 underline">Sign out</button>
@@ -21,7 +22,7 @@ export default async function CoachLayout({ children }: { children: ReactNode })
         </div>
       </header>
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-        <p className="mb-4 text-xs text-zinc-500">
+        <p className="mb-4 text-xs text-zinc-500 print:hidden">
           {coach.displayName ?? coach.email} · {coach.organisationName} · Development environment: synthetic data only
         </p>
         {children}

@@ -1,0 +1,26 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { ScreeningForm } from "./ScreeningForm";
+
+export default async function NewScreeningPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: client } = await supabase.from("clients").select("id, preferred_name").eq("id", id).maybeSingle();
+  if (!client) notFound();
+  return (
+    <div className="flex max-w-2xl flex-col gap-5">
+      <Link href={`/coach/clients/${id}`} className="text-sm text-emerald-800 underline">← {client.preferred_name}</Link>
+      <h1 className="text-2xl font-bold text-zinc-900">Record PAR-Q+</h1>
+      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-700">
+        <p>
+          Have {client.preferred_name} complete and sign the <strong>official 2025 PAR-Q+</strong> (all four pages, unchanged), from{" "}
+          <a href="https://eparmedx.com" target="_blank" rel="noreferrer" className="text-emerald-800 underline">eparmedx.com</a>.
+          Then copy their YES/NO answers here by question number and upload the signed form.
+        </p>
+        <p className="mt-2">Do not type condition or medication names into ClientFit OS: they stay on the paper form only.</p>
+      </div>
+      <ScreeningForm clientId={id} />
+    </div>
+  );
+}

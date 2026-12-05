@@ -9,7 +9,7 @@ export default async function CoachHome() {
   ]);
 
   const cards = [
-    { label: "Clients", value: clientCount ?? 0, note: "Adding clients arrives in the next build step", href: null },
+    { label: "Clients", value: clientCount ?? 0, note: "Add clients, record consent and PAR-Q+", href: "/coach/clients" },
     { label: "Exercises in your library", value: exerciseCount ?? 0, note: "Browse and filter", href: "/coach/exercises" },
   ];
 
