@@ -22,7 +22,7 @@ export default async function CoachHome() {
             <div className="rounded-xl border border-zinc-200 bg-white p-5">
               <p className="text-sm text-zinc-600">{c.label}</p>
               <p className="mt-1 text-3xl font-bold text-zinc-900">{c.value}</p>
-              <p className="mt-2 text-sm text-zinc-500">{c.note}</p>
+              <p className="mt-2 text-sm text-zinc-600">{c.note}</p>
             </div>
           );
           return c.href ? (

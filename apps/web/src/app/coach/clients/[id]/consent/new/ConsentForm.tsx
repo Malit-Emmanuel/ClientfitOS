@@ -48,7 +48,7 @@ export function ConsentForm({ clientId, defaultLanguage }: { clientId: string; d
       <input type="checkbox" checked={picked.has(p)} onChange={() => toggle(p)} className="mt-1 h-5 w-5 accent-emerald-700" />
       <span>
         <span className="font-medium text-zinc-900">{PURPOSE_TEXT[p].en.title}</span>
-        <span className="ml-2 text-xs text-zinc-500">{required ? "needed for coaching" : "optional"}</span>
+        <span className="ml-2 text-xs text-zinc-600">{required ? "needed for coaching" : "optional"}</span>
         <span className="block text-sm text-zinc-600">{PURPOSE_TEXT[p].en.body}</span>
       </span>
     </label>

@@ -22,7 +22,7 @@ export default async function CoachLayout({ children }: { children: ReactNode })
         </div>
       </header>
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-        <p className="mb-4 text-xs text-zinc-500 print:hidden">
+        <p className="mb-4 text-xs text-zinc-600 print:hidden">
           {coach.displayName ?? coach.email} · {coach.organisationName} · Development environment: synthetic data only
         </p>
         {children}

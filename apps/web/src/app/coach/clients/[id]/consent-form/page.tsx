@@ -55,7 +55,7 @@ export default async function ConsentFormPrint({
         <div>{t.signature}: ____________________</div>
         <div>{t.coach}: Emmanuel Malit ____________</div>
       </div>
-      <p className="mt-8 text-xs text-zinc-500">{t.version}: {CONSENT_VERSION}</p>
+      <p className="mt-8 text-xs text-zinc-600">{t.version}: {CONSENT_VERSION}</p>
     </article>
   );
 }

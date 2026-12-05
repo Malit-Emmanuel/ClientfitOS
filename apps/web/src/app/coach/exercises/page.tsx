@@ -71,7 +71,7 @@ export default async function ExercisesPage({
           <li key={x.id} className="rounded-xl border border-zinc-200 bg-white p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-mono text-zinc-500">{x.code}</p>
+                <p className="text-xs font-mono text-zinc-600">{x.code}</p>
                 <h2 className="text-base font-semibold text-zinc-900">{sw ? x.name_sw ?? x.name_en : x.name_en}</h2>
                 <p className="text-sm text-zinc-600">{sw ? x.name_en : x.name_sw}</p>
               </div>

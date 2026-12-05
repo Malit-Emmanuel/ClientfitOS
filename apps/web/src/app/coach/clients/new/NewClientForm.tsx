@@ -73,7 +73,7 @@ export function NewClientForm() {
           <label htmlFor="coaching_style_notes" className={label}>Preferred coaching style</label>
           <textarea id="coaching_style_notes" name="coaching_style_notes" rows={2} maxLength={1000} className={field} />
         </div>
-        <p className="text-xs text-zinc-500">Don&apos;t record diagnoses, medicines or medical documents here.</p>
+        <p className="text-xs text-zinc-600">Don&apos;t record diagnoses, medicines or medical documents here.</p>
       </fieldset>
 
       {state?.error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p> : null}

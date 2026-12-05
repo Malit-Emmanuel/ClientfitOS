@@ -128,7 +128,7 @@ export function ScreeningForm({ clientId }: { clientId: string }) {
       <div>
         <label htmlFor="restrictions" className={label}>Restrictions to respect in training (plain words, optional)</label>
         <textarea id="restrictions" rows={2} maxLength={1000} value={restrictions} onChange={(e) => setRestrictions(e.target.value)} placeholder="e.g. no overhead pressing until cleared; avoid high-impact jumping" className={field} />
-        <p className="mt-1 text-xs text-zinc-500">Describe what to avoid or adjust — not diagnoses or medicines.</p>
+        <p className="mt-1 text-xs text-zinc-600">Describe what to avoid or adjust — not diagnoses or medicines.</p>
       </div>
 
       {outcome === "cleared" ? (
