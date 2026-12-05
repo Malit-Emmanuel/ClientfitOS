@@ -4,8 +4,8 @@
   "private": true,
   "description": "Deterministic, versioned fitness calculations. The AI may explain these numbers but never produce them.",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -14,5 +14,11 @@
   "devDependencies": {
     "typescript": "^5",
     "vitest": "^3"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
   }
 }

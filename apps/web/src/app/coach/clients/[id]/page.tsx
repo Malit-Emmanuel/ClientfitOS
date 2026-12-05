@@ -6,6 +6,9 @@ import { PURPOSE_TEXT, type Purpose } from "@/lib/consent";
 import { StatusBadge, screeningBadge } from "@/components/StatusBadge";
 import { card, primaryButton, secondaryButton } from "@/components/ui";
 import { withdrawConsent } from "../actions";
+import { setGoalStatus } from "../records-actions";
+import { ENV_LABELS, GOAL_LABELS } from "@/lib/labels";
+import { formatValue } from "@/lib/measures";
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,11 +16,19 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const { data: client } = await supabase.from("clients").select("*").eq("id", id).maybeSingle();
   if (!client) notFound();
 
-  const [readiness, { data: consents }, { data: screenings }] = await Promise.all([
+  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }] = await Promise.all([
     getReadiness(id),
     supabase.from("consent_records").select("id, purpose, notice_version, language, method, granted_at, withdrawn_at, evidence_path").eq("client_id", id).order("granted_at", { ascending: false }),
     supabase.from("screenings").select("id, instrument_version, outcome, restrictions, screened_at, valid_until, outcome_overridden, override_reason, form_path").eq("client_id", id).order("screened_at", { ascending: false }),
+    supabase.from("goals").select("id, goal_type, description, baseline_value, target_value, unit, target_date, status, is_primary").eq("client_id", id).order("is_primary", { ascending: false }).order("created_at", { ascending: false }),
+    supabase.from("client_equipment").select("environment, equipment, space_notes").eq("client_id", id),
+    supabase.from("measurements").select("type_code, value, unit, measured_at, quality_flag").eq("client_id", id).eq("is_current", true).order("measured_at", { ascending: false }),
+    supabase.from("measurement_types").select("code, name_en"),
   ]);
+  const typeName = new Map((types ?? []).map((t) => [t.code, t.name_en]));
+  const latestByType = new Map<string, NonNullable<typeof latestMeasures>[number]>();
+  for (const m of latestMeasures ?? []) if (!latestByType.has(m.type_code)) latestByType.set(m.type_code, m);
+  const needsCheck = (latestMeasures ?? []).some((m) => m.quality_flag === "needs_verification");
   const date = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
   return (
@@ -110,6 +121,87 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             ))}
           </ul>
         ) : null}
+      </section>
+
+      <section className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-zinc-900">Goals</h2>
+          <Link href={`/coach/clients/${id}/goals/new`} className={primaryButton}>Add goal</Link>
+        </div>
+        {goals?.length ? (
+          <ul className="mt-3 divide-y divide-zinc-100">
+            {goals.map((g) => (
+              <li key={g.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
+                <div>
+                  <p className="font-medium text-zinc-900">
+                    {GOAL_LABELS[g.goal_type] ?? g.goal_type}{g.is_primary ? " · main goal" : ""}
+                  </p>
+                  <p className="text-zinc-700">
+                    {g.description ?? ""}
+                    {g.target_value !== null ? ` · ${g.baseline_value ?? "?"} → ${g.target_value} ${g.unit ?? ""}` : ""}
+                    {g.target_date ? ` · by ${date(g.target_date)}` : ""}
+                  </p>
+                </div>
+                <form action={setGoalStatus} className="flex items-center gap-2">
+                  <input type="hidden" name="goal_id" value={g.id} />
+                  <input type="hidden" name="client_id" value={id} />
+                  <select name="status" defaultValue={g.status} aria-label="Goal status" className="rounded-lg border border-zinc-300 px-2 py-1 text-sm">
+                    <option value="active">Active</option>
+                    <option value="achieved">Achieved</option>
+                    <option value="paused">Paused</option>
+                    <option value="stopped">Stopped</option>
+                  </select>
+                  <button type="submit" className="text-sm text-emerald-800 underline">Update</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-zinc-700">No goals yet.</p>
+        )}
+      </section>
+
+      <section className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-zinc-900">Where they train</h2>
+          <Link href={`/coach/clients/${id}/equipment`} className={secondaryButton}>Edit</Link>
+        </div>
+        {environments?.length ? (
+          <ul className="mt-3 flex flex-col gap-2 text-sm">
+            {environments.map((e) => (
+              <li key={e.environment}>
+                <span className="font-medium text-zinc-900">{ENV_LABELS[e.environment]}:</span>{" "}
+                <span className="text-zinc-800">{(e.equipment as string[]).join(", ") || "no equipment listed"}</span>
+                {e.space_notes ? <span className="block text-xs text-zinc-600">{e.space_notes}</span> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-zinc-700">Not recorded yet.</p>
+        )}
+      </section>
+
+      <section className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-zinc-900">Measurements and tests</h2>
+          <div className="flex gap-2">
+            <Link href={`/coach/clients/${id}/measurements`} className={secondaryButton}>History</Link>
+            <Link href={`/coach/clients/${id}/measurements/new`} className={primaryButton}>Record</Link>
+          </div>
+        </div>
+        {needsCheck ? <p className="mt-2"><StatusBadge tone="amber">An entry needs checking</StatusBadge></p> : null}
+        {latestByType.size ? (
+          <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
+            {[...latestByType.values()].map((m) => (
+              <div key={m.type_code} className="contents">
+                <dt className="font-medium text-zinc-800">{typeName.get(m.type_code) ?? m.type_code}</dt>
+                <dd className="text-zinc-900">{formatValue(Number(m.value), m.unit)} <span className="text-zinc-600">({date(m.measured_at)})</span></dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="mt-3 text-sm text-zinc-700">No measurements yet.</p>
+        )}
       </section>
 
       <section className={card}>

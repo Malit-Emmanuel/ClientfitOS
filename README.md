@@ -58,8 +58,9 @@ Tested scenarios include: unassigned coach sees nothing, signed-in stranger sees
 | Foundation: schema, RLS, CI, hosting | ✅ Done |
 | Step 1: sign-in with MFA, open sign-up with approval, exercise library | ✅ Done |
 | Step 2: clients, bilingual consent, PAR-Q+ recording | ✅ Done |
-| Step 3: goals, training environment, measurements and tests | Next |
-| Steps 4–9: programmes, session logging, check-ins, progress charts, reports | Planned |
+| Step 3: goals, training environment, measurements and tests | ✅ Done |
+| Step 4: exercise library editing and programme builder | Next |
+| Steps 5–9: session logging, check-ins, nutrition, progress charts, reports | Planned |
 | Step 10: evidence-grounded AI assistance (coach-approved) | Planned |
 
 ## Run it locally
