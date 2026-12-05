@@ -1,51 +1,87 @@
 # ClientFit OS
 
-Evidence-grounded AI fitness & wellness client platform. Built for coach Emmanuel Malit; Stage 1 is a coach-only workspace for recording and coaching his own clients.
+**A secure client-management platform for fitness and wellness coaching, built by Emmanuel Malit** — fitness coach since 2010 and data engineer (ALX Africa).
 
-> ClientFit OS supports general fitness and wellness coaching. It does not diagnose, treat or monitor any medical condition and does not replace advice from a qualified health professional.
+ClientFit OS replaces scattered notebooks, WhatsApp messages and spreadsheets with one time-stamped record per client: consent, readiness screening, goals, assessments, programmes, sessions and progress. It is being built in stages for real coaching use in Nairobi, Kenya, with English and Kiswahili throughout.
 
-## Status
+🔗 **Live app:** [clientfit-os.vercel.app](https://clientfit-os.vercel.app) (coach sign-in with two-step verification; development environment holds synthetic data only)
 
-**Phase 0 — foundation.** Development environment only, **synthetic data only**. No real client data until the legal review (Decision Register Q-28) is complete.
+---
 
-## Repository layout
+## Highlights
 
-| Path | What it is | Runs on |
-| --- | --- | --- |
-| `apps/web` | Next.js coach workspace (later: client portal) | Vercel (`fra1`) |
-| `apps/api` | NestJS API and AI gateway (health check only so far) | Railway (EU West) |
-| `packages/calculators` | Deterministic, tested fitness calculations: units, estimated 1RM, volume, BMI, trends, data sufficiency, projection ranges | Shared |
-| `supabase/migrations` | Database schema, row-level security, storage bucket | Supabase (Frankfurt) |
-| `docs/` | Decision register, AI addendum, data dictionary, Stage 1 requirements | — |
+| Area | What it shows |
+| --- | --- |
+| **Data modelling** | 24-table PostgreSQL schema covering the full coaching record, with canonical units, correction chains instead of overwrites, and `entered_by` / `source` provenance on every record |
+| **Security** | Row-level security on every table, MFA (aal2) enforced **inside the database**, a private schema for access helpers, append-only audit log, private file storage with per-client access |
+| **Privacy by design** | Purpose-specific consent ledger with withdrawal history; screening stores YES/NO answers only, never diagnoses or medicines; adults-only rule enforced by a database trigger |
+| **Domain logic** | PAR-Q+ outcome rules, estimated 1RM (Epley/Brzycki), training volume, session-RPE load, trend lines and projection ranges — all pure, unit-tested functions |
+| **Product** | Mobile-first coach workspace, bilingual exercise library (50 exercises, EN/SW cues), printable bilingual consent form |
+| **Delivery** | Monorepo, CI on every push, automatic deploys to Vercel (Frankfurt) and Railway (Amsterdam), versioned SQL migrations |
 
-## Key rules (from the blueprint)
+## Architecture
 
-- **Coach-in-the-loop.** AI drafts; the coach approves anything that changes a client's plan.
-- **Numbers come from `packages/calculators`, never from the language model.**
-- **No source, no answer.** AI answers only from the approved evidence library.
-- **Every record stores `entered_by` and `source`** (coach / client / device / import).
-- **Corrections never overwrite history.**
-- **Adults only (18+).** Enforced in the database.
-- **Row-level security on every table.** A coach sees only clients assigned to them.
+```mermaid
+flowchart LR
+  Coach[Coach on phone / laptop] --> Web[Next.js web app<br/>Vercel · Frankfurt]
+  Web -->|Supabase Auth + RLS| DB[(PostgreSQL<br/>Supabase · Frankfurt)]
+  Web --> Storage[(Private file storage<br/>signed forms)]
+  Web --> API[NestJS API + AI gateway<br/>Railway · Amsterdam]
+  API --> DB
+  Calc[packages/calculators<br/>tested fitness maths] --> Web
+  Calc --> API
+```
 
-## Getting started
+- **apps/web** — Next.js (App Router, TypeScript, Tailwind). Server-rendered coach pages; client data is never cached.
+- **apps/api** — NestJS service that will host the evidence-grounded AI gateway (health check live).
+- **packages/calculators** — deterministic calculations. The AI layer may *explain* numbers but never *produce* them.
+- **supabase/migrations** — the complete, versioned database history.
+
+## Tech stack
+
+TypeScript · Next.js · React · Tailwind CSS · NestJS · PostgreSQL · Supabase (Auth, RLS, Storage) · Vitest · GitHub Actions · Vercel · Railway
+
+## Security model
+
+1. **Authentication:** email + password, then an authenticator-app code (TOTP). Coach pages and database policies both require an MFA session.
+2. **Authorisation:** a coach can only reach clients assigned to them. This is enforced by PostgreSQL row-level security, so a bug in the web app cannot leak another coach's clients.
+3. **Open sign-up, zero default access:** a new account has no organisation and no role until the owner approves it.
+4. **Audit:** inserts, updates and deletes on client records write an append-only audit event (who, what, when — never the content).
+5. **Files:** consent and screening scans go to a private bucket, readable only by the client's assigned coach.
+
+Tested scenarios include: unassigned coach sees nothing, signed-in stranger sees nothing, anonymous visitor sees nothing, coach cannot promote themselves, password-only session (no MFA) sees nothing, under-18 client rejected.
+
+## Build stages
+
+| Stage | Status |
+| --- | --- |
+| Foundation: schema, RLS, CI, hosting | ✅ Done |
+| Step 1: sign-in with MFA, open sign-up with approval, exercise library | ✅ Done |
+| Step 2: clients, bilingual consent, PAR-Q+ recording | ✅ Done |
+| Step 3: goals, training environment, measurements and tests | Next |
+| Steps 4–9: programmes, session logging, check-ins, progress charts, reports | Planned |
+| Step 10: evidence-grounded AI assistance (coach-approved) | Planned |
+
+## Run it locally
 
 ```bash
 npm install
-npm test                      # calculator tests
-npm run build -w @clientfit/web
-npm run build -w @clientfit/api
+cp .env.example apps/web/.env.local   # add the Supabase URL and publishable key
+npm test                              # calculator and PAR-Q+ tests
+npm run dev -w @clientfit/web         # http://localhost:3000
 ```
 
-Copy `.env.example` to `apps/web/.env.local` and fill in the Supabase publishable key. Never commit real keys; this repository is public.
+## Documentation
 
-## Database
-
-Migrations in `supabase/migrations` are applied to the `clientfit-dev` Supabase project (region eu-central-1). Access helpers live in the non-exposed `private` schema.
-
-## Planning documents
-
-- [Decision register](docs/decision-register.md)
-- [Addendum B: evidence-grounded AI & GymOS refactor](docs/blueprint-addendum-b.md)
 - [Stage 1 requirements](docs/stage1-requirements.md)
 - [Data dictionary](docs/data-dictionary.md)
+- [Decision register](docs/decision-register.md)
+- [Evidence-grounded AI design](docs/blueprint-addendum-b.md)
+
+## Scope
+
+ClientFit OS supports general fitness and wellness coaching. It does not diagnose, treat or monitor any medical condition and does not replace advice from a qualified health professional.
+
+---
+
+**Emmanuel Malit** · Nairobi, Kenya · [GitHub](https://github.com/Malit-Emmanuel) · [Portfolio](https://malit-emmanuel.github.io)
