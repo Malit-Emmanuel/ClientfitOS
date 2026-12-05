@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { addProgrammeItem } from "../../../programme-actions";
+import { addProgrammeItem } from "@/app/coach/clients/programme-actions";
 import { field, label, primaryButton } from "@/components/ui";
 
 export interface ExerciseOption {

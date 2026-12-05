@@ -6,12 +6,13 @@ export interface Readiness {
   consentComplete: boolean;
   missingConsents: Purpose[];
   screening: "none" | "cleared" | "refer" | "restricted" | "pending" | "expired";
+  openRedFlag: boolean;
   readyToTrain: boolean;
 }
 
 export async function getReadiness(clientId: string): Promise<Readiness> {
   const supabase = await createClient();
-  const [{ data: consents }, { data: screenings }] = await Promise.all([
+  const [{ data: consents }, { data: screenings }, { count: redFlags }] = await Promise.all([
     supabase.from("consent_records").select("purpose").eq("client_id", clientId).is("withdrawn_at", null),
     supabase
       .from("screenings")
@@ -19,6 +20,12 @@ export async function getReadiness(clientId: string): Promise<Readiness> {
       .eq("client_id", clientId)
       .order("screened_at", { ascending: false })
       .limit(1),
+    supabase
+      .from("safety_incidents")
+      .select("id", { count: "exact", head: true })
+      .eq("client_id", clientId)
+      .eq("kind", "red_flag_symptom")
+      .neq("status", "closed"),
   ]);
   const granted = new Set((consents ?? []).map((c) => c.purpose as Purpose));
   const missingConsents = REQUIRED_PURPOSES.filter((p) => !granted.has(p));
@@ -29,7 +36,14 @@ export async function getReadiness(clientId: string): Promise<Readiness> {
     screening = expired ? "expired" : (latest.outcome as Readiness["screening"]);
   }
   const consentComplete = missingConsents.length === 0;
-  return { consentComplete, missingConsents, screening, readyToTrain: consentComplete && (screening === "cleared" || screening === "restricted") };
+  const openRedFlag = (redFlags ?? 0) > 0;
+  return {
+    consentComplete,
+    missingConsents,
+    screening,
+    openRedFlag,
+    readyToTrain: consentComplete && (screening === "cleared" || screening === "restricted") && !openRedFlag,
+  };
 }
 
 export function ageFrom(dob: string): number {

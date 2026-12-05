@@ -5,7 +5,7 @@ import { formatValue } from "@/lib/measures";
 import { CATEGORY_LABELS } from "@/lib/labels";
 import { StatusBadge } from "@/components/StatusBadge";
 import { card, primaryButton } from "@/components/ui";
-import { confirmMeasurement } from "../../records-actions";
+import { confirmMeasurement } from "@/app/coach/clients/records-actions";
 
 export default async function MeasurementsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ check?: string }> }) {
   const { id } = await params;

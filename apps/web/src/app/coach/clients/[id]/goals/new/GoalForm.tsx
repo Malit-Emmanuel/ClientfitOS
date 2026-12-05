@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { addGoal } from "../../../records-actions";
+import { addGoal } from "@/app/coach/clients/records-actions";
 import { GOAL_LABELS } from "@/lib/labels";
 import { field, label, primaryButton } from "@/components/ui";
 

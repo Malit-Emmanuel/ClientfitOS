@@ -6,7 +6,7 @@ import { PURPOSE_TEXT, type Purpose } from "@/lib/consent";
 import { StatusBadge, screeningBadge } from "@/components/StatusBadge";
 import { card, primaryButton, secondaryButton } from "@/components/ui";
 import { withdrawConsent } from "../actions";
-import { setGoalStatus } from "../records-actions";
+import { closeIncident, setGoalStatus } from "@/app/coach/clients/records-actions";
 import { ENV_LABELS, GOAL_LABELS } from "@/lib/labels";
 import { formatValue } from "@/lib/measures";
 
@@ -16,7 +16,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const { data: client } = await supabase.from("clients").select("*").eq("id", id).maybeSingle();
   if (!client) notFound();
 
-  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }, { data: programmes }] = await Promise.all([
+  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }, { data: programmes }, { data: incidents }] = await Promise.all([
     getReadiness(id),
     supabase.from("consent_records").select("id, purpose, notice_version, language, method, granted_at, withdrawn_at, evidence_path").eq("client_id", id).order("granted_at", { ascending: false }),
     supabase.from("screenings").select("id, instrument_version, outcome, restrictions, screened_at, valid_until, outcome_overridden, override_reason, form_path").eq("client_id", id).order("screened_at", { ascending: false }),
@@ -25,6 +25,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     supabase.from("measurements").select("type_code, value, unit, measured_at, quality_flag").eq("client_id", id).eq("is_current", true).order("measured_at", { ascending: false }),
     supabase.from("measurement_types").select("code, name_en"),
     supabase.from("programmes").select("id, title, version, status").eq("client_id", id).in("status", ["active", "draft"]).order("created_at", { ascending: false }),
+    supabase.from("safety_incidents").select("id, kind, description, occurred_at, status").eq("client_id", id).neq("status", "closed").order("occurred_at", { ascending: false }),
   ]);
   const typeName = new Map((types ?? []).map((t) => [t.code, t.name_en]));
   const latestByType = new Map<string, NonNullable<typeof latestMeasures>[number]>();
@@ -60,6 +61,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             {readiness.screening === "pending" ? <li>The client answered YES on page 1: complete the PAR-Q+ follow-up questions.</li> : null}
             {readiness.screening === "refer" ? <li>Refer the client to a qualified health professional and record their clearance before training.</li> : null}
             {readiness.screening === "expired" ? <li>The PAR-Q+ is older than 12 months: repeat it.</li> : null}
+            {readiness.openRedFlag ? <li>A red-flag safety incident is open: record the follow-up (e.g. health professional&apos;s advice) before training again.</li> : null}
           </ul>
         </div>
       ) : null}
@@ -124,10 +126,31 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         ) : null}
       </section>
 
+      {incidents?.length ? (
+        <section className="rounded-xl border-2 border-red-300 bg-red-50 p-5">
+          <h2 className="text-lg font-semibold text-red-950">Open safety incidents</h2>
+          <ul className="mt-2 flex flex-col gap-3">
+            {incidents.map((inc) => (
+              <li key={inc.id} className="text-sm text-red-950">
+                <p className="font-medium">{inc.kind.replaceAll("_", " ")} · {date(inc.occurred_at)}</p>
+                <p>{inc.description}</p>
+                <form action={closeIncident} className="mt-2 flex flex-wrap gap-2">
+                  <input type="hidden" name="incident_id" value={inc.id} />
+                  <input type="hidden" name="client_id" value={id} />
+                  <input name="follow_up" required maxLength={1000} placeholder="Follow-up, e.g. cleared by clinician on 12 Dec; resume at lower intensity" className="min-w-0 flex-1 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm" />
+                  <button type="submit" className="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white">Close incident</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-zinc-900">Programmes</h2>
           <div className="flex gap-2">
+            <Link href={`/coach/clients/${id}/sessions`} className={secondaryButton}>Sessions</Link>
             <Link href={`/coach/clients/${id}/programmes`} className={secondaryButton}>All</Link>
             <Link href={`/coach/clients/${id}/programmes/new`} className={primaryButton}>New programme</Link>
           </div>

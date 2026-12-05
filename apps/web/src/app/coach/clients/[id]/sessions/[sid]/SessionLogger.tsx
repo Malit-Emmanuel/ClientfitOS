@@ -1,0 +1,180 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import type { SetStatus } from "@/lib/sessions";
+import { saveSession, skipSession, stopForRedFlag, type SetInput } from "@/app/coach/clients/session-actions";
+import { field, label, primaryButton, secondaryButton } from "@/components/ui";
+
+interface ExerciseOpt { id: string; label: string; cue: string | null; safety: string | null }
+interface SessionState { id: string; readiness: number | null; sessionRpe: number | null; durationMin: number | null; painReported: boolean; coachNotes: string | null; clientFeedback: string | null }
+
+const numOrNull = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
+const STATUS_STYLE: Record<SetStatus, string> = {
+  planned: "border-zinc-300 bg-white",
+  completed: "border-emerald-600 bg-emerald-50",
+  modified: "border-amber-500 bg-amber-50",
+  skipped: "border-zinc-300 bg-zinc-100 opacity-70",
+};
+
+export function SessionLogger({ clientId, session, initialSets, exercises }: { clientId: string; session: SessionState; initialSets: SetInput[]; exercises: ExerciseOpt[] }) {
+  const router = useRouter();
+  const [sets, setSets] = useState<SetInput[]>(initialSets);
+  const [meta, setMeta] = useState(session);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [addEx, setAddEx] = useState("");
+  const [showStop, setShowStop] = useState(false);
+  const exMap = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
+  const order = [...new Set(sets.map((s) => s.exerciseId))];
+
+  const update = (idx: number, patch: Partial<SetInput>) => setSets((all) => all.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
+  const markDone = (idx: number) => {
+    const s = sets[idx];
+    const plannedReps = s.plannedReps && /^\d+$/.test(s.plannedReps) ? Number(s.plannedReps) : null;
+    const reps = s.reps ?? plannedReps;
+    const loadKg = s.loadKg ?? s.plannedLoadKg;
+    const changed = (plannedReps !== null && reps !== plannedReps) || (s.plannedLoadKg !== null && loadKg !== s.plannedLoadKg) || !!s.substitutedFrom;
+    update(idx, { reps, loadKg, status: changed ? "modified" : "completed" });
+  };
+  const addSet = (exerciseId: string) =>
+    setSets((all) => {
+      const same = all.filter((s) => s.exerciseId === exerciseId);
+      const last = same[same.length - 1];
+      return [...all, { exerciseId, setNumber: (last?.setNumber ?? 0) + 1, plannedReps: null, plannedLoadKg: null, reps: last?.reps ?? null, loadKg: last?.loadKg ?? null, durationS: null, distanceM: null, rpe: null, status: "planned", substitutedFrom: null, notes: null }];
+    });
+  const substitute = (fromId: string, toId: string) =>
+    setSets((all) => all.map((s) => (s.exerciseId === fromId && s.status === "planned" ? { ...s, exerciseId: toId, substitutedFrom: s.substitutedFrom ?? fromId } : s)));
+
+  async function save(finish: boolean) {
+    setBusy(true);
+    setError(null);
+    setSaved(null);
+    const result = await saveSession({ sessionId: meta.id, finish, readiness: meta.readiness, sessionRpe: meta.sessionRpe, durationMin: meta.durationMin, painReported: meta.painReported, coachNotes: meta.coachNotes, clientFeedback: meta.clientFeedback, sets });
+    setBusy(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    if (finish) router.refresh();
+    else {
+      setSaved("Saved.");
+      router.refresh();
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div>
+          <label htmlFor="readiness" className={label}>Readiness (1–5)</label>
+          <select id="readiness" value={meta.readiness ?? ""} onChange={(e) => setMeta({ ...meta, readiness: numOrNull(e.target.value) })} className={field}>
+            <option value="">—</option>
+            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}{n === 1 ? " very low" : n === 5 ? " great" : ""}</option>)}
+          </select>
+        </div>
+        <label className="col-span-1 flex items-end gap-2 pb-2 text-sm sm:col-span-3">
+          <input type="checkbox" checked={meta.painReported} onChange={(e) => setMeta({ ...meta, painReported: e.target.checked })} className="h-5 w-5 accent-amber-600" />
+          Client reports pain or unusual symptoms
+        </label>
+      </div>
+
+      <button type="button" onClick={() => setShowStop((v) => !v)} className="self-start rounded-lg border-2 border-red-600 px-4 py-2 text-sm font-bold text-red-700">
+        Stop: red-flag symptom
+      </button>
+      {showStop ? (
+        <form action={stopForRedFlag} className="flex flex-col gap-2 rounded-xl border-2 border-red-600 bg-red-50 p-4">
+          <input type="hidden" name="session_id" value={meta.id} />
+          <p className="text-sm font-semibold text-red-950">Chest pain, fainting, severe breathlessness, dizziness or anything that seems seriously wrong: stop now. If it is an emergency call 999 or 112 first.</p>
+          <label htmlFor="what_happened" className="text-sm font-medium text-red-950">What happened (brief, factual)</label>
+          <textarea id="what_happened" name="what_happened" rows={2} maxLength={1000} className={field} />
+          <button type="submit" className="self-start rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white">Stop session and record incident</button>
+        </form>
+      ) : null}
+
+      {order.map((exId) => {
+        const ex = exMap.get(exId);
+        const rows = sets.map((s, i) => ({ s, i })).filter(({ s }) => s.exerciseId === exId);
+        const firstSub = rows.find(({ s }) => s.substitutedFrom)?.s.substitutedFrom;
+        return (
+          <section key={exId} className="rounded-xl border border-zinc-200 bg-white p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="font-semibold text-zinc-900">{ex?.label ?? "Exercise"}</h2>
+                {firstSub ? <p className="text-xs text-amber-900">Instead of {exMap.get(firstSub)?.label}</p> : null}
+                {ex?.cue ? <p className="text-xs text-zinc-700">{ex.cue}</p> : null}
+                {ex?.safety ? <p className="text-xs text-amber-900">Safety: {ex.safety}</p> : null}
+              </div>
+              <select aria-label="Substitute exercise" value="" onChange={(e) => e.target.value && substitute(exId, e.target.value)} className="rounded-lg border border-zinc-300 px-2 py-1 text-xs">
+                <option value="">Swap exercise…</option>
+                {exercises.filter((e) => e.id !== exId).map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+              </select>
+            </div>
+            <div className="mt-2 flex flex-col gap-2">
+              {rows.map(({ s, i }) => (
+                <div key={s.id ?? `new-${i}`} className={`grid grid-cols-[2.5rem_1fr_1fr_1fr] items-center gap-2 rounded-lg border p-2 sm:grid-cols-[3rem_1fr_1fr_1fr_auto] ${STATUS_STYLE[s.status]}`}>
+                  <span className="text-sm font-semibold">#{s.setNumber}</span>
+                  <input aria-label="Reps done" inputMode="numeric" placeholder={s.plannedReps ? `${s.plannedReps} reps` : "reps"} value={s.reps ?? ""} onChange={(e) => update(i, { reps: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
+                  <input aria-label="Load in kg" inputMode="decimal" placeholder={s.plannedLoadKg !== null ? `${s.plannedLoadKg} kg` : "kg"} value={s.loadKg ?? ""} onChange={(e) => update(i, { loadKg: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
+                  <input aria-label="RPE" inputMode="decimal" placeholder="RPE" value={s.rpe ?? ""} onChange={(e) => update(i, { rpe: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
+                  <div className="col-span-4 flex gap-2 sm:col-span-1">
+                    <button type="button" onClick={() => markDone(i)} className="flex-1 rounded bg-emerald-700 px-3 py-2 text-sm font-semibold text-white">Done</button>
+                    <button type="button" onClick={() => update(i, { status: "skipped" })} className="rounded border border-zinc-300 px-3 py-2 text-sm">Skip</button>
+                    {s.status !== "planned" ? <button type="button" onClick={() => update(i, { status: "planned" })} className="rounded px-2 py-2 text-xs underline">Undo</button> : null}
+                  </div>
+                </div>
+              ))}
+              <button type="button" onClick={() => addSet(exId)} className="self-start text-sm text-emerald-800 underline">+ Add a set</button>
+            </div>
+          </section>
+        );
+      })}
+
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="flex-1">
+          <label htmlFor="add_exercise" className={label}>Add another exercise</label>
+          <select id="add_exercise" value={addEx} onChange={(e) => setAddEx(e.target.value)} className={field}>
+            <option value="">Choose…</option>
+            {exercises.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+          </select>
+        </div>
+        <button type="button" disabled={!addEx} onClick={() => { addSet(addEx); setAddEx(""); }} className={secondaryButton}>Add</button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="session_rpe" className={label}>Session RPE (1–10)</label>
+          <input id="session_rpe" inputMode="decimal" value={meta.sessionRpe ?? ""} onChange={(e) => setMeta({ ...meta, sessionRpe: numOrNull(e.target.value) })} className={field} />
+        </div>
+        <div>
+          <label htmlFor="duration" className={label}>Duration (min)</label>
+          <input id="duration" inputMode="numeric" value={meta.durationMin ?? ""} onChange={(e) => setMeta({ ...meta, durationMin: numOrNull(e.target.value) })} className={field} />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="coach_notes" className={label}>Coach notes</label>
+        <textarea id="coach_notes" rows={2} value={meta.coachNotes ?? ""} onChange={(e) => setMeta({ ...meta, coachNotes: e.target.value })} className={field} />
+      </div>
+      <div>
+        <label htmlFor="client_feedback" className={label}>Client feedback</label>
+        <textarea id="client_feedback" rows={2} value={meta.clientFeedback ?? ""} onChange={(e) => setMeta({ ...meta, clientFeedback: e.target.value })} className={field} />
+      </div>
+
+      {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p> : null}
+      {saved ? <p role="status" className="text-sm text-emerald-800">{saved}</p> : null}
+      <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-zinc-200 bg-white py-3">
+        <button type="button" disabled={busy} onClick={() => save(false)} className={secondaryButton}>Save progress</button>
+        <button type="button" disabled={busy} onClick={() => save(true)} className={primaryButton}>Finish session</button>
+      </div>
+      <form action={skipSession} className="flex flex-wrap items-end gap-2 border-t border-zinc-200 pt-3">
+        <input type="hidden" name="session_id" value={meta.id} />
+        <div className="flex-1">
+          <label htmlFor="skip_reason" className={label}>Session didn&apos;t happen? Reason (only if the client wants to share)</label>
+          <input id="skip_reason" name="skip_reason" maxLength={300} className={field} />
+        </div>
+        <button type="submit" className={secondaryButton}>Mark as skipped</button>
+      </form>
+      <input type="hidden" value={clientId} readOnly />
+    </div>
+  );
+}

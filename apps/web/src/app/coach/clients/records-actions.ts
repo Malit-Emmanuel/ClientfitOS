@@ -181,3 +181,14 @@ export async function confirmMeasurement(form: FormData) {
   await supabase.from("measurements").update({ quality_flag: "ok" }).eq("id", id).eq("client_id", clientId);
   redirect(`/coach/clients/${clientId}/measurements`);
 }
+
+export async function closeIncident(form: FormData) {
+  await requireCoach();
+  const incidentId = text(form.get("incident_id"), 40);
+  const clientId = text(form.get("client_id"), 40);
+  const followUp = text(form.get("follow_up"), 1000);
+  if (!incidentId || !clientId || !followUp) return;
+  const supabase = await createClient();
+  await supabase.from("safety_incidents").update({ status: "closed", follow_up: followUp }).eq("id", incidentId).eq("client_id", clientId);
+  redirect(`/coach/clients/${clientId}`);
+}

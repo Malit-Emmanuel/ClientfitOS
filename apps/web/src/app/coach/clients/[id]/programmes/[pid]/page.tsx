@@ -5,7 +5,7 @@ import { getReadiness } from "@/lib/clients";
 import { matchExercise } from "@/lib/matching";
 import { StatusBadge } from "@/components/StatusBadge";
 import { card, secondaryButton } from "@/components/ui";
-import { archiveProgramme, createNewVersion, removeProgrammeItem } from "../../../programme-actions";
+import { archiveProgramme, createNewVersion, removeProgrammeItem } from "@/app/coach/clients/programme-actions";
 import { AddItemForm, type ExerciseOption } from "./AddItemForm";
 import { ActivateButton } from "./ActivateButton";
 

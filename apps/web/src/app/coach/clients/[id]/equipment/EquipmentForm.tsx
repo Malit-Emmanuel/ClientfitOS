@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { saveEquipment } from "../../records-actions";
+import { saveEquipment } from "@/app/coach/clients/records-actions";
 import { ENV_LABELS, EQUIPMENT_OPTIONS } from "@/lib/labels";
 import { field, label, primaryButton } from "@/components/ui";
 

@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { addMeasurement } from "../../../records-actions";
+import { addMeasurement } from "@/app/coach/clients/records-actions";
 import { CATEGORY_LABELS } from "@/lib/labels";
 import { field, label, primaryButton } from "@/components/ui";
 

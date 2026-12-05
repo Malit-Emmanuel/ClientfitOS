@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { createProgramme } from "../../../programme-actions";
+import { createProgramme } from "@/app/coach/clients/programme-actions";
 import { field, label, primaryButton } from "@/components/ui";
 
 export function NewProgrammeForm({ clientId, goals, environments }: { clientId: string; goals: { id: string; label: string }[]; environments: string[] }) {

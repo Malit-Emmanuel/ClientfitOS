@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { activateProgramme } from "../../../programme-actions";
+import { activateProgramme } from "@/app/coach/clients/programme-actions";
 import { primaryButton } from "@/components/ui";
 
 export function ActivateButton({ programmeId, ready }: { programmeId: string; ready: boolean }) {

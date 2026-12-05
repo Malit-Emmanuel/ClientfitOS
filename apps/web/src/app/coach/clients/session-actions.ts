@@ -1,0 +1,202 @@
+"use server";
+import { redirect } from "next/navigation";
+import { requireCoach } from "@/lib/auth";
+import { getReadiness } from "@/lib/clients";
+import { sessionOutcome, type SetStatus } from "@/lib/sessions";
+import { createClient } from "@/lib/supabase/server";
+
+export type FormState = { error?: string } | undefined;
+const text = (v: FormDataEntryValue | null, max = 500) => {
+  const s = typeof v === "string" ? v.trim() : "";
+  return s ? s.slice(0, max) : null;
+};
+
+export async function startSession(_prev: FormState, form: FormData): Promise<FormState> {
+  await requireCoach();
+  const clientId = text(form.get("client_id"), 40);
+  if (!clientId) return { error: "Missing client." };
+  const readiness = await getReadiness(clientId);
+  if (!readiness.readyToTrain) return { error: "The client isn't ready to train yet: record consent and a valid PAR-Q+ clearance first." };
+
+  const supabase = await createClient();
+  const choice = text(form.get("plan_day"), 200); // "<programmeId>|<day label>" or "free"
+  const presence = text(form.get("coach_presence"), 20);
+  const environment = text(form.get("environment"), 10);
+  let programmeId: string | null = null;
+  let dayLabel: string | null = null;
+  if (choice && choice !== "free") {
+    const [pid, ...rest] = choice.split("|");
+    programmeId = pid;
+    dayLabel = rest.join("|");
+  }
+  const id = crypto.randomUUID();
+  const { error } = await supabase.from("sessions").insert({
+    id,
+    client_id: clientId,
+    programme_id: programmeId,
+    day_label: dayLabel,
+    scheduled_at: new Date().toISOString(),
+    started_at: new Date().toISOString(),
+    status: "planned",
+    coach_presence: ["in_person", "remote", "client_led"].includes(presence ?? "") ? presence : "in_person",
+    environment: ["gym", "home", "outdoor"].includes(environment ?? "") ? environment : null,
+  });
+  if (error) return { error: "The session could not be started." };
+
+  if (programmeId && dayLabel) {
+    const { data: items } = await supabase
+      .from("programme_items")
+      .select("exercise_id, sets, reps, load_kg")
+      .eq("programme_id", programmeId)
+      .eq("day_label", dayLabel)
+      .order("position");
+    const rows = (items ?? []).flatMap((it) =>
+      Array.from({ length: Math.max(1, it.sets ?? 1) }, (_, i) => ({
+        session_id: id,
+        exercise_id: it.exercise_id,
+        set_number: i + 1,
+        planned_reps: it.reps,
+        planned_load_kg: it.load_kg,
+        status: "planned" as const,
+      })),
+    );
+    if (rows.length) await supabase.from("set_logs").insert(rows);
+  }
+  redirect(`/coach/clients/${clientId}/sessions/${id}`);
+}
+
+export interface SetInput {
+  id?: string;
+  exerciseId: string;
+  setNumber: number;
+  plannedReps: string | null;
+  plannedLoadKg: number | null;
+  reps: number | null;
+  loadKg: number | null;
+  durationS: number | null;
+  distanceM: number | null;
+  rpe: number | null;
+  status: SetStatus;
+  substitutedFrom: string | null;
+  notes: string | null;
+}
+
+export interface SessionInput {
+  sessionId: string;
+  finish: boolean;
+  readiness: number | null;
+  sessionRpe: number | null;
+  durationMin: number | null;
+  painReported: boolean;
+  coachNotes: string | null;
+  clientFeedback: string | null;
+  sets: SetInput[];
+}
+
+const inRange = (v: number | null, lo: number, hi: number) => v === null || (Number.isFinite(v) && v >= lo && v <= hi);
+
+export async function saveSession(input: SessionInput): Promise<{ error?: string }> {
+  await requireCoach();
+  const supabase = await createClient();
+  const { data: session } = await supabase.from("sessions").select("id, client_id, completed_at").eq("id", input.sessionId).maybeSingle();
+  if (!session) return { error: "Session not found." };
+  if (session.completed_at) return { error: "This session is already finished." };
+  if (!inRange(input.readiness, 1, 5) || !inRange(input.sessionRpe, 1, 10) || !inRange(input.durationMin, 1, 600)) {
+    return { error: "Check readiness (1–5), session RPE (1–10) and duration (minutes)." };
+  }
+  for (const s of input.sets) {
+    if (!inRange(s.reps, 0, 500) || !inRange(s.loadKg, 0, 500) || !inRange(s.rpe, 1, 10) || !inRange(s.durationS, 0, 36000) || !inRange(s.distanceM, 0, 100000)) {
+      return { error: "Check the set numbers: reps 0–500, load 0–500 kg, RPE 1–10." };
+    }
+    if (!["planned", "completed", "modified", "skipped"].includes(s.status)) return { error: "Unknown set status." };
+  }
+  if (input.finish && input.sets.some((s) => s.status === "planned")) {
+    return { error: "Mark every set as done, changed or skipped before finishing." };
+  }
+
+  const { data: existing } = await supabase.from("set_logs").select("id").eq("session_id", session.id);
+  const keep = new Set(input.sets.filter((s) => s.id).map((s) => s.id));
+  const removed = (existing ?? []).map((r) => r.id).filter((id) => !keep.has(id));
+  if (removed.length) await supabase.from("set_logs").delete().in("id", removed);
+
+  const rows = input.sets.map((s) => ({
+    ...(s.id ? { id: s.id } : {}),
+    session_id: session.id,
+    exercise_id: s.exerciseId,
+    set_number: s.setNumber,
+    planned_reps: s.plannedReps,
+    planned_load_kg: s.plannedLoadKg,
+    reps: s.reps,
+    load_kg: s.loadKg,
+    duration_s: s.durationS,
+    distance_m: s.distanceM,
+    rpe: s.rpe,
+    status: s.status,
+    substituted_from: s.substitutedFrom,
+    notes: s.notes?.slice(0, 300) ?? null,
+  }));
+  const updates = rows.filter((r) => "id" in r);
+  const inserts = rows.filter((r) => !("id" in r));
+  if (updates.length) {
+    const { error } = await supabase.from("set_logs").upsert(updates);
+    if (error) return { error: "Sets could not be saved." };
+  }
+  if (inserts.length) {
+    const { error } = await supabase.from("set_logs").insert(inserts);
+    if (error) return { error: "Sets could not be saved." };
+  }
+
+  const outcome = sessionOutcome(input.sets.map((s) => ({ status: s.status, reps: s.reps, loadKg: s.loadKg })));
+  const { error } = await supabase
+    .from("sessions")
+    .update({
+      readiness: input.readiness,
+      session_rpe: input.sessionRpe,
+      duration_min: input.durationMin,
+      pain_reported: input.painReported,
+      coach_notes: input.coachNotes?.slice(0, 2000) ?? null,
+      client_feedback: input.clientFeedback?.slice(0, 2000) ?? null,
+      ...(input.finish ? { status: outcome, completed_at: new Date().toISOString() } : {}),
+    })
+    .eq("id", session.id);
+  if (error) return { error: "The session could not be saved." };
+  return {};
+}
+
+export async function skipSession(form: FormData) {
+  await requireCoach();
+  const sessionId = text(form.get("session_id"), 40);
+  const supabase = await createClient();
+  const { data: session } = await supabase.from("sessions").select("id, client_id").eq("id", sessionId ?? "").maybeSingle();
+  if (!session) return;
+  await supabase.from("set_logs").update({ status: "skipped" }).eq("session_id", session.id).eq("status", "planned");
+  await supabase
+    .from("sessions")
+    .update({ status: "skipped", completed_at: new Date().toISOString(), skip_reason: text(form.get("skip_reason"), 300) })
+    .eq("id", session.id);
+  redirect(`/coach/clients/${session.client_id}/sessions`);
+}
+
+/** Red-flag symptom: stop the session, record a safety incident, show emergency guidance. */
+export async function stopForRedFlag(form: FormData) {
+  await requireCoach();
+  const sessionId = text(form.get("session_id"), 40);
+  const supabase = await createClient();
+  const { data: session } = await supabase.from("sessions").select("id, client_id").eq("id", sessionId ?? "").maybeSingle();
+  if (!session) return;
+  await supabase.from("set_logs").update({ status: "skipped" }).eq("session_id", session.id).eq("status", "planned");
+  await supabase
+    .from("sessions")
+    .update({ status: "attempted", pain_reported: true, completed_at: new Date().toISOString() })
+    .eq("id", session.id);
+  await supabase.from("safety_incidents").insert({
+    client_id: session.client_id,
+    session_id: session.id,
+    kind: "red_flag_symptom",
+    description: text(form.get("what_happened"), 1000) ?? "Session stopped for a red-flag symptom.",
+    action_taken: "Session stopped. Emergency guidance shown.",
+    referral_made: true,
+    status: "open",
+  });
+  redirect(`/coach/clients/${session.client_id}/sessions/${session.id}/stopped`);
+}

@@ -60,8 +60,9 @@ Tested scenarios include: unassigned coach sees nothing, signed-in stranger sees
 | Step 2: clients, bilingual consent, PAR-Q+ recording | ✅ Done |
 | Step 3: goals, training environment, measurements and tests | ✅ Done |
 | Step 4: exercise library editing and programme builder | ✅ Done |
-| Step 5: session logging (planned vs done) | Next |
-| Steps 6–9: check-ins, nutrition, progress charts, reports | Planned |
+| Step 5: session logging (planned vs done) and red-flag stop | ✅ Done |
+| Step 6: wellbeing check-ins and optional nutrition (levels 0–2) | Next |
+| Steps 7–9: appointments, progress charts, monthly reports | Planned |
 | Step 10: evidence-grounded AI assistance (coach-approved) | Planned |
 
 ## Run it locally
