@@ -78,6 +78,10 @@ npm run dev -w @clientfit/web         # http://localhost:3000
 - [Decision register](docs/decision-register.md)
 - [Evidence-grounded AI design](docs/blueprint-addendum-b.md)
 
+## How it's built
+
+Designed and directed by Emmanuel Malit, who owns the product decisions, coaching domain rules and requirements. Code is written with AI assistance (Anthropic's Claude), and every change is reviewed, tested and deployed through this repository's CI.
+
 ## Scope
 
 ClientFit OS supports general fitness and wellness coaching. It does not diagnose, treat or monitor any medical condition and does not replace advice from a qualified health professional.
