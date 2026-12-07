@@ -3,10 +3,12 @@ import { redirect } from "next/navigation";
 import { requireCoach } from "@/lib/auth";
 import { EQUIPMENT_OPTIONS } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
+import { isBodyPart } from "@/lib/exercise-groups";
+import { revalidatePath } from "next/cache";
 
 export type FormState = { error?: string } | undefined;
 
-const CATEGORIES = ["lower_body", "upper_push", "upper_pull", "core", "power", "cardio", "carry", "mobility", "balance", "recovery"];
+const CATEGORIES = ["warm_up", "lower_body", "upper_push", "upper_pull", "core", "power", "cardio", "carry", "mobility", "balance", "recovery"];
 const ENVS = ["gym", "home", "outdoor"];
 const text = (v: FormDataEntryValue | null, max = 500) => {
   const s = typeof v === "string" ? v.trim() : "";
@@ -24,7 +26,9 @@ export async function saveExercise(_prev: FormState, form: FormData): Promise<Fo
   const nameEn = text(form.get("name_en"), 120);
   const category = text(form.get("category"), 30);
   if (!nameEn) return { error: "Enter the exercise name." };
-  if (!category || !CATEGORIES.includes(category)) return { error: "Choose a category." };
+  if (!category || !CATEGORIES.includes(category)) return { error: "Choose a type." };
+  const bodyPart = form.get("body_part");
+  if (!isBodyPart(bodyPart)) return { error: "Choose the body part, or Warm-up." };
   const environments = form.getAll("environments").map(String).filter((e) => ENVS.includes(e));
   if (!environments.length) return { error: "Tick at least one place this exercise can be done." };
   const level = Number(form.get("difficulty"));
@@ -36,6 +40,8 @@ export async function saveExercise(_prev: FormState, form: FormData): Promise<Fo
     name_en: nameEn,
     name_sw: text(form.get("name_sw"), 160),
     category,
+    body_part: bodyPart,
+    target: text(form.get("target"), 60),
     muscles: (text(form.get("muscles"), 300) ?? "").split(",").map((m) => m.trim()).filter(Boolean),
     difficulty: [1, 2, 3].includes(level) ? level : 1,
     environments,
@@ -61,4 +67,17 @@ export async function saveExercise(_prev: FormState, form: FormData): Promise<Fo
     if (error) return { error: error.code === "23505" ? "Another exercise already uses that ID." : "The exercise could not be saved." };
   }
   redirect("/coach/exercises");
+}
+
+/** One-click publish from the library list, so a draft can be used in programmes. */
+export async function setPublished(form: FormData) {
+  const coach = await requireCoach();
+  const id = uuidOrNull(form.get("id"));
+  if (!id) return;
+  const supabase = await createClient();
+  await supabase
+    .from("exercises")
+    .update({ is_published: form.get("publish") === "1", reviewed_by: coach.userId, reviewed_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq("id", id);
+  revalidatePath("/coach/exercises");
 }

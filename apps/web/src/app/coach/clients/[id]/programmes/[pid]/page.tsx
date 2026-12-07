@@ -25,7 +25,7 @@ export default async function ProgrammePage({
     supabase.from("clients").select("preferred_name").eq("id", id).maybeSingle(),
     supabase.from("programmes").select("*").eq("id", pid).eq("client_id", id).maybeSingle(),
     supabase.from("programme_items").select("*").eq("programme_id", pid).order("day_label").order("position"),
-    supabase.from("exercises").select("id, code, name_en, name_sw, category, environments, equipment, equipment_any, is_published, safety_notes").order("code"),
+    supabase.from("exercises").select("id, code, name_en, name_sw, category, body_part, environments, equipment, equipment_any, is_published, safety_notes").order("code"),
     supabase.from("client_equipment").select("environment, equipment").eq("client_id", id),
     getReadiness(id),
     supabase.from("screenings").select("restrictions").eq("client_id", id).order("screened_at", { ascending: false }).limit(1),
@@ -41,7 +41,7 @@ export default async function ProgrammePage({
       const m = env
         ? matchExercise({ environments: e.environments ?? [], equipment: e.equipment ?? [], equipmentAny: e.equipment_any ?? [] }, env, equipmentFor.get(env) ?? [])
         : { fits: true, missing: [] };
-      return { id: e.id, label: `${e.code ?? ""} ${e.name_en}`.trim(), fits: m.fits, missing: m.missing };
+      return { id: e.id, label: `${e.code ?? ""} ${e.name_en}`.trim(), group: e.body_part ?? null, fits: m.fits, missing: m.missing };
     })
     .filter((o) => all === "1" || o.fits);
 

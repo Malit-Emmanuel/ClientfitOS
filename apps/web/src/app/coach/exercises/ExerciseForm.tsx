@@ -2,6 +2,7 @@
 import { useActionState } from "react";
 import { saveExercise } from "./actions";
 import { EQUIPMENT_OPTIONS } from "@/lib/labels";
+import { BODY_PARTS } from "@/lib/exercise-groups";
 import { field, label, primaryButton } from "@/components/ui";
 
 export interface ExerciseValues {
@@ -10,6 +11,8 @@ export interface ExerciseValues {
   name_en?: string;
   name_sw?: string | null;
   category?: string;
+  body_part?: string | null;
+  target?: string | null;
   muscles?: string[];
   difficulty?: number | null;
   environments?: string[];
@@ -25,6 +28,7 @@ export interface ExerciseValues {
 }
 
 const CATEGORIES: Record<string, string> = {
+  warm_up: "Warm-up",
   lower_body: "Lower Body", upper_push: "Upper Push", upper_pull: "Upper Pull", core: "Core", power: "Power",
   cardio: "Cardio", carry: "Carry", mobility: "Mobility", balance: "Balance", recovery: "Recovery",
 };
@@ -52,9 +56,22 @@ export function ExerciseForm({ values, others }: { values: ExerciseValues; other
           <input id="name_sw" name="name_sw" defaultValue={values.name_sw ?? ""} className={field} />
         </div>
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="body_part" className={label}>Body part *</label>
+          <select id="body_part" name="body_part" required defaultValue={values.body_part ?? ""} className={field}>
+            <option value="" disabled>Choose…</option>
+            {Object.entries(BODY_PARTS).map(([k, v]) => <option key={k} value={k}>{v.en}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="target" className={label}>Target muscle</label>
+          <input id="target" name="target" maxLength={60} defaultValue={values.target ?? ""} placeholder="e.g. Upper chest, Hamstrings" className={field} />
+        </div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="category" className={label}>Category *</label>
+          <label htmlFor="category" className={label}>Type *</label>
           <select id="category" name="category" required defaultValue={values.category ?? ""} className={field}>
             <option value="" disabled>Choose…</option>
             {Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

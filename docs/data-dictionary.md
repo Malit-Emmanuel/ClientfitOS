@@ -32,3 +32,13 @@
 **Storage:** private bucket `client-files` (images and PDFs, max 10 MB), path `{client_id}/{purpose}/{file}`; only the assigned coach can read or write.
 
 **Common fields:** `entered_by` (user), `source` (coach / client / device / import), `created_at`.
+
+
+### exercises — body-part grouping (added 7 Dec 2026)
+
+| Column | Meaning |
+| --- | --- |
+| `body_part` | Main body part worked, used to group the library: `warm_up`, `chest`, `back`, `shoulders`, `arms`, `legs`, `core`, `full_body` |
+| `target` | Specific muscle or focus within it, e.g. Upper chest, Hamstrings, Rear delts |
+
+`category` still records the training type (warm-up, upper push, lower body, power…). New exercises start unpublished; only published ones can be added to programmes or seen by clients.
