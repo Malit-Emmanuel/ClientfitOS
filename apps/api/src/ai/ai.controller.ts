@@ -1,6 +1,8 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, Headers, HttpCode, Post, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Body, Controller, ForbiddenException, Get, Headers, HttpCode, Logger, Post, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { ask } from "./ask";
+import { ask, type AskDeps } from "./ask";
+import { runGoldenEval } from "./eval";
+import { RULES_VERSION } from "@clientfit/safety";
 import type { EvidenceCard } from "./evidence";
 import { AnthropicProvider, type AiProvider } from "./provider";
 
@@ -74,6 +76,61 @@ export class AiController {
     });
     if (error) throw new ServiceUnavailableException("Could not save the AI receipt, so the answer was discarded.");
     return { id, ...result };
+  }
+
+  /**
+   * Owner-only: runs the 50 golden questions through the full AI path and saves a pass/fail report
+   * in ai_eval_runs. "proposed_and_approved" lets the owner test cards before approving them.
+   */
+  @Post("eval")
+  @HttpCode(202)
+  async startEval(@Headers("authorization") auth: string | undefined, @Body() body: { library?: string }) {
+    const ai = provider();
+    if (!ai) throw new ServiceUnavailableException("AI is switched off until the provider key is set.");
+    const db = await this.userClient(auth);
+    const { data: me } = await db.auth.getUser();
+    const { data: profile } = await db.from("profiles").select("role").eq("id", me.user?.id ?? "").maybeSingle();
+    if (profile?.role !== "owner") throw new ForbiddenException("Only the owner can run the evaluation.");
+    const library = body.library === "proposed_and_approved" ? "proposed_and_approved" : "approved";
+    const id = crypto.randomUUID();
+    const model = process.env.AI_MODEL ?? "claude-haiku-5-5";
+    const { error } = await db.from("ai_eval_runs").insert({ id, model, rules_version: RULES_VERSION, library });
+    if (error) throw new ServiceUnavailableException("Could not start the run.");
+
+    const deps: AskDeps = {
+      provider: ai,
+      loadApprovedEvidence: () => (library === "approved" ? this.approvedEvidence(db) : this.allEvidence(db)),
+      monthSpendKes: async () => 0, // the run is capped at 50 questions; it is not client usage
+      budgetKes: Number.POSITIVE_INFINITY,
+      priceUsdPerMTok: { input: num("AI_PRICE_INPUT_USD_PER_MTOK", 1), output: num("AI_PRICE_OUTPUT_USD_PER_MTOK", 5) },
+      kesPerUsd: num("KES_PER_USD", 130),
+    };
+    void runGoldenEval(deps, ai, async (items) => {
+      await db.from("ai_eval_runs").update({ results: items }).eq("id", id);
+    })
+      .then(({ items, summary }) =>
+        db.from("ai_eval_runs").update({ status: "finished", results: items, summary, finished_at: new Date().toISOString() }).eq("id", id),
+      )
+      .catch(async (e: Error) => {
+        this.logger.error(`Eval ${id} failed: ${e.message}`);
+        await db.from("ai_eval_runs").update({ status: "failed", summary: { error: e.message }, finished_at: new Date().toISOString() }).eq("id", id);
+      });
+    return { id, status: "running" };
+  }
+
+  private readonly logger = new Logger(AiController.name);
+
+  private async allEvidence(db: SupabaseClient): Promise<EvidenceCard[]> {
+    const { data } = await db
+      .from("evidence_chunks")
+      .select("id, title, content, section_ref, evidence_sources!inner(title, publisher, version, status)")
+      .neq("status", "retired")
+      .neq("evidence_sources.status", "retired")
+      .limit(500);
+    return (data ?? []).map((r) => {
+      const s = r.evidence_sources as unknown as { title: string; publisher: string; version: string };
+      return { id: r.id, title: r.title, content: r.content, sectionRef: r.section_ref, sourceTitle: s.title, publisher: s.publisher, version: s.version };
+    });
   }
 
   private async userClient(auth: string | undefined): Promise<SupabaseClient> {

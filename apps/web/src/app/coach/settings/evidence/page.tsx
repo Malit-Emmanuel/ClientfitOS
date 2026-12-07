@@ -3,7 +3,9 @@ import { requireCoach } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/StatusBadge";
 import { card, primaryButton, secondaryButton } from "@/components/ui";
+import Link from "next/link";
 import { reviewChunk, reviewSource } from "../evidence-actions";
+import { EvalForm } from "./EvalForm";
 
 const tone = (s: string) => (s === "approved" ? "green" : s === "retired" ? "grey" : "amber") as "green" | "grey" | "amber";
 
@@ -15,6 +17,11 @@ export default async function EvidencePage() {
     .from("evidence_sources")
     .select("id, title, publisher, version, url, licence_notes, ai_use_allowed, status, review_date, evidence_chunks(id, title, section_ref, content, status)")
     .order("created_at");
+  const { data: runs } = await supabase
+    .from("ai_eval_runs")
+    .select("id, status, model, library, summary, created_at")
+    .order("created_at", { ascending: false })
+    .limit(5);
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
@@ -23,6 +30,28 @@ export default async function EvidencePage() {
         The AI can only answer from cards you approve, from a source you approve and allow for AI use. No approved source means no AI answer.
         Read each card against the original document before you approve it.
       </p>
+      <section className={card}>
+        <h2 className="text-lg font-semibold text-zinc-900">Golden test (50 questions)</h2>
+        <p className="mt-1 text-sm text-zinc-700">Runs your 50 questions through the full AI path and grades each one against your answer. Run it before switching the AI on, and after any change of model or evidence.</p>
+        <EvalForm />
+        {runs?.length ? (
+          <ul className="mt-3 divide-y divide-zinc-100 text-sm">
+            {runs.map((r) => {
+              const sum = r.summary as { passed?: number; total?: number };
+              return (
+                <li key={r.id} className="flex items-center justify-between py-2">
+                  <Link href={`/coach/settings/evidence/eval/${r.id}`} className="text-orange-800 underline">
+                    {new Date(r.created_at).toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })} · {r.model}
+                  </Link>
+                  <StatusBadge tone={r.status === "running" ? "amber" : r.status === "failed" ? "red" : "green"}>
+                    {r.status === "finished" ? `${sum.passed}/${sum.total} passed` : r.status}
+                  </StatusBadge>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+      </section>
       {(sources ?? []).map((s) => {
         const chunks = (s.evidence_chunks ?? []) as { id: string; title: string | null; section_ref: string | null; content: string; status: string }[];
         const approvedCount = chunks.filter((c) => c.status === "approved").length;

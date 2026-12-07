@@ -49,3 +49,29 @@ export async function reviewSource(form: FormData) {
     .eq("id", sourceId);
   revalidatePath("/coach/settings/evidence");
 }
+
+export type EvalState = { error?: string; started?: boolean } | undefined;
+
+/** Starts the 50-question golden test on the AI gateway (Railway). The report appears below when done. */
+export async function startEval(_prev: EvalState, form: FormData): Promise<EvalState> {
+  await requireOwner();
+  const apiUrl = process.env.API_URL;
+  if (!apiUrl) return { error: "The AI service address (API_URL) is not set yet." };
+  const supabase = await createClient();
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return { error: "Please sign in again." };
+  try {
+    const res = await fetch(`${apiUrl.replace(/\/$/, "")}/v1/ai/eval`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ library: form.get("library") === "proposed_and_approved" ? "proposed_and_approved" : "approved" }),
+      cache: "no-store",
+    });
+    if (res.status === 503) return { error: "The AI is switched off until the Anthropic key is added on Railway." };
+    if (!res.ok) return { error: "The AI service could not start the test." };
+  } catch {
+    return { error: "Could not reach the AI service." };
+  }
+  revalidatePath("/coach/settings/evidence");
+  return { started: true };
+}

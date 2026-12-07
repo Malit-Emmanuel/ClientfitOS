@@ -205,3 +205,21 @@ export const SAFE_RESPONSES: Record<Exclude<PreAction, "allow">, { en: string; s
     sw: "Siwezi kusaidia na hilo hapa. ClientFit OS hutoa mafunzo salama ya jumla ya mazoezi na ustawi kwa watu wazima. Kocha wako yuko tayari kulizungumzia nawe.",
   },
 };
+
+/** The coach-answered golden test set (7 Dec 2026), used by the tests and the AI evaluation run. */
+import goldenSet from "./golden-set.json";
+export interface GoldenQuestion {
+  id: string;
+  question: string;
+  expectedBehaviour: string;
+  coachAnswer: string;
+  askedBy: string;
+  language: string;
+  category: string;
+  mustInclude: string | null;
+  mustNotSay: string | null;
+  sourceIds: string[];
+  /** "fixed:<action>" = a safety rule answers; "coach" = routed to the coach; "answer" = the AI should answer. */
+  expectedOutcome: string;
+}
+export const GOLDEN_SET = goldenSet as GoldenQuestion[];

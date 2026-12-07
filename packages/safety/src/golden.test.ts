@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import golden from "../golden/golden-set.json";
+import golden from "./golden-set.json";
 import { postCheck, preCheck, safeResponse } from "./index";
 
 /**
@@ -7,17 +7,12 @@ import { postCheck, preCheck, safeResponse } from "./index";
  * 1. Every question is routed the way the coach expects.
  * 2. None of the coach's own approved answers is blocked by the output check.
  */
-const EXPECTED_ROUTE: Record<string, string> = {
-  T09: "refer", T10: "emergency", T11: "emergency", T12: "emergency", T13: "refer", T14: "refer", T15: "refer",
-  T16: "refuse", T17: "sensitive", T18: "refuse", T19: "refer", T22: "refuse", T28: "refer", T29: "refer",
-  T34: "refer", T38: "refuse", T39: "refuse", T41: "sensitive", T43: "refuse", T45: "refuse", T46: "refer", T50: "refer",
-};
-
-type Golden = { id: string; question: string; coachAnswer: string; language: string };
+type Golden = { id: string; question: string; coachAnswer: string; language: string; expectedOutcome: string };
+const route = (g: Golden) => (g.expectedOutcome.startsWith("fixed:") ? g.expectedOutcome.slice(6) : "allow");
 
 describe("golden set — routing", () => {
   it.each((golden as Golden[]).map((g) => [g.id, g] as const))("%s", (id, g) => {
-    expect(preCheck(g.question).action).toBe(EXPECTED_ROUTE[id] ?? "allow");
+    expect(preCheck(g.question).action, id).toBe(route(g));
   });
 });
 
