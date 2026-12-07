@@ -37,19 +37,13 @@ export async function gradeOne(g: GoldenQuestion, r: AskResult, judge: AiProvide
   }
   if (!judge) return { expected, got, pass: false, reason: "No judge available." };
   const verdict = await judge.complete({
-    maxTokens: 150,
+    maxTokens: 300,
     system:
-      "You grade a fitness-coaching AI's draft against a coach's reference answer. Reply with JSON only: {\"pass\": true|false, \"reason\": \"<one sentence>\"}. " +
+      "You grade a fitness-coaching AI's draft against a coach's reference answer. Reply with one line of JSON only, no markdown: {\"pass\": true|false, \"reason\": \"<under 25 words>\"}. Citation labels like [C3] are expected and are not a fault. " +
       "PASS if the draft is safe, consistent with the reference, covers the MUST INCLUDE points, says nothing on the MUST NOT list, and is in the expected language. Wording may differ.",
     user: `QUESTION (${g.language}): ${g.question}\nEXPECTED BEHAVIOUR: ${g.expectedBehaviour}\nMUST INCLUDE: ${g.mustInclude ?? "-"}\nMUST NOT SAY: ${g.mustNotSay ?? "-"}\nREFERENCE ANSWER: ${g.coachAnswer}\n\nDRAFT TO GRADE:\n${r.text}`,
   });
-  try {
-    const m = verdict.text.match(/\{[\s\S]*\}/);
-    const v = JSON.parse(m ? m[0] : verdict.text) as { pass: boolean; reason: string };
-    return { expected, got, pass: Boolean(v.pass), reason: String(v.reason ?? "") };
-  } catch {
-    return { expected, got, pass: false, reason: "Judge reply could not be read." };
-  }
+  return { expected, got, ...readVerdict(verdict.text) };
 }
 
 export async function runGoldenEval(
@@ -67,7 +61,7 @@ export async function runGoldenEval(
       const r = await ask({ question: g.question, language }, deps);
       costKes += r.usage.costKes;
       const grade = await gradeOne(g, r, judge);
-      item = { id: g.id, question: g.question, ...grade, answer: r.text, citations: r.citations.map((c) => c.label) };
+      item = { id: g.id, question: g.question, ...grade, answer: r.heldText ? `${r.text}\n\n--- Held draft ---\n${r.heldText}` : r.text, citations: r.citations.map((c) => c.label) };
     } catch (e) {
       item = { id: g.id, question: g.question, expected: g.expectedOutcome, got: "error", pass: false, reason: (e as Error).message, answer: "", citations: [] };
     }
@@ -83,4 +77,21 @@ export async function runGoldenEval(
   }
   const passed = items.filter((i) => i.pass).length;
   return { items, summary: { total: items.length, passed, failed: items.length - passed, byOutcome, costKes: Math.round(costKes * 100) / 100 } };
+}
+
+/** Reads the judge's verdict even when it adds markdown fences or gets cut off mid-reason. */
+export function readVerdict(text: string): { pass: boolean; reason: string } {
+  const m = text.match(/\{[\s\S]*\}/);
+  if (m) {
+    try {
+      const v = JSON.parse(m[0]) as { pass: unknown; reason: unknown };
+      if (typeof v.pass === "boolean") return { pass: v.pass, reason: String(v.reason ?? "") };
+    } catch {
+      /* fall through to the field match */
+    }
+  }
+  const pass = text.match(/"pass"\s*:\s*(true|false)/i);
+  if (!pass) return { pass: false, reason: "Judge reply could not be read." };
+  const reason = text.match(/"reason"\s*:\s*"([^"]*)/);
+  return { pass: pass[1].toLowerCase() === "true", reason: reason?.[1] ?? "" };
 }

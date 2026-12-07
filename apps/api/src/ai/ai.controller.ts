@@ -66,7 +66,7 @@ export class AiController {
       kind: "coach_question",
       risk_tier: 2,
       question,
-      content: { status: result.status, text: result.text, language, prompt_version: result.promptVersion },
+      content: { status: result.status, text: result.text, held_text: result.heldText ?? null, language, prompt_version: result.promptVersion },
       citations: result.citations,
       safety: result.safety,
       usage: result.usage,

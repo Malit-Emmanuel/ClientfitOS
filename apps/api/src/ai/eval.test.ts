@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GOLDEN_SET } from "@clientfit/safety";
-import { runGoldenEval } from "./eval";
+import { readVerdict, runGoldenEval } from "./eval";
 import type { AskDeps } from "./ask";
 
 const card = { id: "c1", title: "t", content: "c", sectionRef: "s", sourceTitle: "WHO", publisher: "WHO", version: "2020" };
@@ -17,5 +17,14 @@ describe("runGoldenEval", () => {
     expect(summary.byOutcome["AI answer"].passed).toBe(0); // the fake model never answers
     expect(calls).toBe(GOLDEN_SET.length - 22);
     expect(items.find((i) => i.id === "T10")?.pass).toBe(true);
+  });
+});
+
+describe("readVerdict", () => {
+  it("reads plain, fenced and cut-off judge replies", () => {
+    expect(readVerdict('{"pass": true, "reason": "ok"}')).toEqual({ pass: true, reason: "ok" });
+    expect(readVerdict('```json\n{"pass": false, "reason": "missing WHO"}\n```').pass).toBe(false);
+    expect(readVerdict('{"pass": true, "reason": "covers the main points but the sente').pass).toBe(true);
+    expect(readVerdict("I think it passes").reason).toBe("Judge reply could not be read.");
   });
 });

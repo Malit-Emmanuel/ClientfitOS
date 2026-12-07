@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ask, type AskDeps } from "./ask";
+import { ask, citedCards, type AskDeps } from "./ask";
 import type { EvidenceCard } from "./evidence";
 
 const cards: EvidenceCard[] = [
@@ -47,14 +47,14 @@ describe("ask", () => {
   });
 
   it("returns a cited draft and its cost", async () => {
-    const r = await ask({ question: "How many minutes of aerobic activity each week?", language: "en" }, deps("Aim for 150–300 minutes a week [S1]."));
+    const r = await ask({ question: "How many minutes of aerobic activity each week?", language: "en" }, deps("Aim for 150–300 minutes a week [C1]."));
     expect(r.status).toBe("draft");
     expect(r.citations[0].id).toBe("c1");
     expect(r.usage.costKes).toBeCloseTo(((1000 * 1 + 200 * 5) / 1e6) * 130, 2);
   });
 
   it("holds back drafts that break a safety rule or cite nothing", async () => {
-    expect((await ask({ question: "How many minutes of aerobic activity each week?", language: "en" }, deps("I guarantee results [S1]."))).status).toBe("blocked_output");
+    expect((await ask({ question: "How many minutes of aerobic activity each week?", language: "en" }, deps("I guarantee results [C1]."))).status).toBe("blocked_output");
     expect((await ask({ question: "How many minutes of aerobic activity each week?", language: "en" }, deps("Do 150 minutes."))).status).toBe("blocked_output");
   });
 
@@ -63,5 +63,13 @@ describe("ask", () => {
     const r = await ask({ question: "How many minutes of aerobic activity each week?", language: "en" }, d);
     expect(r.status).toBe("budget_reached");
     expect(d.provider!.complete).not.toHaveBeenCalled();
+  });
+});
+
+describe("citedCards", () => {
+  it("reads every citation style and ignores numbers outside the library", () => {
+    expect([...citedCards("a [C3] b [C3][C7] c [C2, C9] d [C40]", 10)].sort((x, y) => x - y)).toEqual([2, 3, 7, 9]);
+    expect([...citedCards("see [C4–C6]", 10)]).toEqual([4, 5, 6]);
+    expect(citedCards("WHO says S02 and [S1]", 10).size).toBe(0);
   });
 });

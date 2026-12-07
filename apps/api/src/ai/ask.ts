@@ -27,6 +27,8 @@ export interface AskResult {
   usage: { inputTokens: number; outputTokens: number; costKes: number };
   model?: string;
   provider?: string;
+  /** The model's draft when it was held back, kept for the coach's review only. */
+  heldText?: string;
   promptVersion: string;
   rulesVersion: string;
 }
@@ -80,16 +82,30 @@ export async function ask(input: AskInput, deps: AskDeps): Promise<AskResult> {
 
   const post = postCheck(out.text);
   if (!post.ok) {
-    return { ...base, ...meta, status: "blocked_output", text: "The AI draft broke a safety rule and was held back for the coach.", citations: [], safety: { pre, post }, usage };
+    return { ...base, ...meta, status: "blocked_output", text: "The AI draft broke a safety rule and was held back for the coach.", heldText: out.text, citations: [], safety: { pre, post }, usage };
   }
 
+  const cited = citedCards(out.text, cards.length);
   const citations = cards
-    .map((c, i) => ({ id: c.id, label: `[S${i + 1}] ${c.publisher} ${c.version} — ${c.sectionRef ?? c.title ?? ""}`, cited: out.text.includes(`[S${i + 1}]`) }))
+    .map((c, i) => ({ id: c.id, label: `[C${i + 1}] ${c.publisher} ${c.version} — ${c.title ?? c.sectionRef ?? ""}`, cited: cited.has(i + 1) }))
     .filter((c) => c.cited)
     .map(({ id, label }) => ({ id, label }));
   if (citations.length === 0) {
-    return { ...base, ...meta, status: "blocked_output", text: "The AI draft cited no approved source, so it was held back.", citations: [], safety: { pre, post }, usage };
+    return { ...base, ...meta, status: "blocked_output", text: "The AI draft cited no approved source, so it was held back.", heldText: out.text, citations: [], safety: { pre, post }, usage };
   }
 
   return { ...base, ...meta, status: "draft", text: out.text, citations, safety: { pre, post }, usage };
+}
+
+/** Card numbers the model cited, accepting [C3], [C3][C7], [C3, C7] and [C3–C5] styles. Out-of-range numbers are ignored. */
+export function citedCards(text: string, count: number): Set<number> {
+  const found = new Set<number>();
+  for (const bracket of text.match(/\[[^\]]*C\d+[^\]]*\]/g) ?? []) {
+    const range = bracket.match(/C(\d+)\s*[–-]\s*C?(\d+)/);
+    if (range) {
+      for (let n = Number(range[1]); n <= Number(range[2]) && n - Number(range[1]) < 20; n++) found.add(n);
+    }
+    for (const m of bracket.matchAll(/C(\d+)/g)) found.add(Number(m[1]));
+  }
+  return new Set([...found].filter((n) => n >= 1 && n <= count));
 }
