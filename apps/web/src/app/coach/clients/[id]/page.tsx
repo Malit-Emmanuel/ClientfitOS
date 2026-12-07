@@ -46,11 +46,14 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             {client.full_name ? `${client.full_name} · ` : ""}{ageFrom(client.date_of_birth)} yrs · {client.preferred_language === "sw" ? "Kiswahili" : "English"}
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <Link href={`/coach/clients/${id}/progress`} className="rounded-lg bg-zinc-950 px-3 py-1.5 text-sm font-semibold text-white">Progress</Link>
         {readiness.readyToTrain ? (
           <StatusBadge tone="green">Ready to train</StatusBadge>
         ) : (
           <StatusBadge tone="amber">Not ready to train yet</StatusBadge>
         )}
+        </div>
       </div>
 
       {!readiness.readyToTrain ? (
