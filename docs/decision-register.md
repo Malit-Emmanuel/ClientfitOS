@@ -124,7 +124,7 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 | GitHub | `Malit-Emmanuel/ClientfitOS`, branch `main` | — | Monorepo: `apps/web`, `apps/api`, `packages/calculators`, `supabase/migrations`, `docs` |
 | Supabase | Project `clientfit-dev` (ref `vxwbpxndtrvpmfnnvrex`), org FUEGO HOLDINGS, free tier | eu-central-1 (Frankfurt) | Stage 1 schema, RLS on every table, private `client-files` bucket; security advisor clean; synthetic data only |
 | Vercel | Project `clientfit-os` (team Emmanuel Malit's projects), root `apps/web` | fra1 (Frankfurt) | Auto-deploys on push; Supabase URL and publishable key set |
-| Railway | Project `clientfit-os`, environment `development`, service `api` | europe-west4 (Amsterdam) | Auto-deploys on push; health check `/v1/health`; no public domain yet |
+| Railway | Project `clientfit-os`, environment `development`, service `api` | europe-west4 (Amsterdam) | Auto-deploys on push; health check `/v1/health`; public domain `api-development-95fbc670.up.railway.app` (7 Dec 2026); AI gateway off until Emmanuel adds `ANTHROPIC_API_KEY` himself |
 
 ## 6. What Phase 0 now produces
 
@@ -135,3 +135,8 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 5. Consent form (English + Swahili) for in-person consent.
 6. Threat model and cross-border transfer assessment draft for the lawyer.
 7. Golden test set: 50 draft questions created 7 Dec 2026 (Claude Sheet "ClientFit OS — AI Test Set"); Emmanuel to fill in expected answers. Provider chosen: Anthropic (Q-30).
+
+
+## 7. Evidence register (7 Dec 2026)
+
+Emmanuel supplied sources S01–S23 for the golden test set. All are loaded as **proposed, AI use off**, with 20 coach-guidance cards linked to them. Correction made: S03 is the American College of Cardiology 2026 scientific statement (JACC), not ACSM. Licences must be checked before AI use; cards are paraphrases, never copied text.
