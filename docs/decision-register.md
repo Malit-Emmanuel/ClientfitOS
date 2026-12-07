@@ -134,4 +134,4 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 4. Clickable wireframes of the coach workspace, focused on fast data entry on phone and laptop.
 5. Consent form (English + Swahili) for in-person consent.
 6. Threat model and cross-border transfer assessment draft for the lawyer.
-7. Golden test set and AI provider comparison (Q-30).
+7. Golden test set: 50 draft questions created 7 Dec 2026 (Claude Sheet "ClientFit OS — AI Test Set"); Emmanuel to fill in expected answers. Provider chosen: Anthropic (Q-30).
