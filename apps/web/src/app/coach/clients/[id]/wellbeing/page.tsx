@@ -38,7 +38,7 @@ export default async function WellbeingPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={`/coach/clients/${id}`} className="text-sm text-emerald-800 underline">← {client.preferred_name}</Link>
+      <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
       <h1 className="text-2xl font-bold text-zinc-900">Wellbeing check-ins</h1>
       <p className="text-sm text-zinc-700">Self-reported and optional. These are signals for a conversation, not a diagnosis.</p>
 

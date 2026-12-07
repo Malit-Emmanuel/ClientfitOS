@@ -52,8 +52,8 @@ export default function LoginPage() {
       </form>
       {message ? <p role="status" className="rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-800">{message}</p> : null}
       <div className="flex justify-between text-sm">
-        <button type="button" onClick={resetPassword} className="font-medium text-emerald-800 underline">Forgot password?</button>
-        <Link href="/signup" className="font-medium text-emerald-800 underline">Create an account</Link>
+        <button type="button" onClick={resetPassword} className="font-medium text-orange-800 underline">Forgot password?</button>
+        <Link href="/signup" className="font-medium text-orange-800 underline">Create an account</Link>
       </div>
     </AuthCard>
   );

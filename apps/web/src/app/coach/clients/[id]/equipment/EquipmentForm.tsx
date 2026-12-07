@@ -19,7 +19,7 @@ export function EquipmentForm({ clientId, current }: { clientId: string; current
           <fieldset key={env} className="rounded-xl border border-zinc-200 bg-white p-4">
             <legend className="px-1 text-base font-semibold text-zinc-900">{ENV_LABELS[env]}</legend>
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name={`${env}_trains`} checked={trains[env]} onChange={(e) => setTrains((t) => ({ ...t, [env]: e.target.checked }))} className="h-5 w-5 accent-emerald-700" />
+              <input type="checkbox" name={`${env}_trains`} checked={trains[env]} onChange={(e) => setTrains((t) => ({ ...t, [env]: e.target.checked }))} className="h-5 w-5 accent-orange-700" />
               Trains here
             </label>
             {trains[env] ? (
@@ -27,7 +27,7 @@ export function EquipmentForm({ clientId, current }: { clientId: string; current
                 <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
                   {EQUIPMENT_OPTIONS.map((o) => (
                     <label key={o} className="flex items-center gap-2 text-sm text-zinc-900">
-                      <input type="checkbox" name={`${env}_equipment`} value={o} defaultChecked={have.has(o)} className="h-4 w-4 accent-emerald-700" />
+                      <input type="checkbox" name={`${env}_equipment`} value={o} defaultChecked={have.has(o)} className="h-4 w-4 accent-orange-700" />
                       {o}
                     </label>
                   ))}

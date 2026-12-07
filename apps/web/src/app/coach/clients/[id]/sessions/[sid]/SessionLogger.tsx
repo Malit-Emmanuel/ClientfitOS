@@ -118,13 +118,13 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
                   <input aria-label="Load in kg" inputMode="decimal" placeholder={s.plannedLoadKg !== null ? `${s.plannedLoadKg} kg` : "kg"} value={s.loadKg ?? ""} onChange={(e) => update(i, { loadKg: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
                   <input aria-label="RPE" inputMode="decimal" placeholder="RPE" value={s.rpe ?? ""} onChange={(e) => update(i, { rpe: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
                   <div className="col-span-4 flex gap-2 sm:col-span-1">
-                    <button type="button" onClick={() => markDone(i)} className="flex-1 rounded bg-emerald-700 px-3 py-2 text-sm font-semibold text-white">Done</button>
+                    <button type="button" onClick={() => markDone(i)} className="flex-1 rounded bg-orange-700 px-3 py-2 text-sm font-semibold text-white">Done</button>
                     <button type="button" onClick={() => update(i, { status: "skipped" })} className="rounded border border-zinc-300 px-3 py-2 text-sm">Skip</button>
                     {s.status !== "planned" ? <button type="button" onClick={() => update(i, { status: "planned" })} className="rounded px-2 py-2 text-xs underline">Undo</button> : null}
                   </div>
                 </div>
               ))}
-              <button type="button" onClick={() => addSet(exId)} className="self-start text-sm text-emerald-800 underline">+ Add a set</button>
+              <button type="button" onClick={() => addSet(exId)} className="self-start text-sm text-orange-800 underline">+ Add a set</button>
             </div>
           </section>
         );
@@ -161,7 +161,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
       </div>
 
       {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p> : null}
-      {saved ? <p role="status" className="text-sm text-emerald-800">{saved}</p> : null}
+      {saved ? <p role="status" className="text-sm text-orange-800">{saved}</p> : null}
       <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-zinc-200 bg-white py-3">
         <button type="button" disabled={busy} onClick={() => save(false)} className={secondaryButton}>Save progress</button>
         <button type="button" disabled={busy} onClick={() => save(true)} className={primaryButton}>Finish session</button>

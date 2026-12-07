@@ -29,7 +29,7 @@ export default async function SessionsPage({ params, searchParams }: { params: P
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={`/coach/clients/${id}`} className="text-sm text-emerald-800 underline">← {client.preferred_name}</Link>
+      <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
       <h1 className="text-2xl font-bold text-zinc-900">Sessions</h1>
       <section className={card}>
         <h2 className="text-lg font-semibold text-zinc-900">Start a session</h2>

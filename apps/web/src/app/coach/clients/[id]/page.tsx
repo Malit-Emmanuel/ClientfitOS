@@ -40,7 +40,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/coach/clients" className="text-sm text-emerald-800 underline">← Clients</Link>
+          <Link href="/coach/clients" className="text-sm text-orange-800 underline">← Clients</Link>
           <h1 className="mt-1 text-2xl font-bold text-zinc-900">{client.preferred_name}</h1>
           <p className="text-sm text-zinc-600">
             {client.full_name ? `${client.full_name} · ` : ""}{ageFrom(client.date_of_birth)} yrs · {client.preferred_language === "sw" ? "Kiswahili" : "English"}
@@ -163,7 +163,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             {programmes.map((p) => (
               <li key={p.id} className="flex items-center gap-2">
                 <StatusBadge tone={p.status === "active" ? "green" : "amber"}>{p.status}</StatusBadge>
-                <Link href={`/coach/clients/${id}/programmes/${p.id}`} className="font-medium text-emerald-800 underline">{p.title} (v{p.version})</Link>
+                <Link href={`/coach/clients/${id}/programmes/${p.id}`} className="font-medium text-orange-800 underline">{p.title} (v{p.version})</Link>
               </li>
             ))}
           </ul>
@@ -237,7 +237,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                     <option value="paused">Paused</option>
                     <option value="stopped">Stopped</option>
                   </select>
-                  <button type="submit" className="text-sm text-emerald-800 underline">Update</button>
+                  <button type="submit" className="text-sm text-orange-800 underline">Update</button>
                 </form>
               </li>
             ))}

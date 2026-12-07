@@ -14,7 +14,7 @@ export default async function NutritionPage({ params }: { params: Promise<{ id: 
   if (!client) notFound();
   return (
     <div className="flex max-w-2xl flex-col gap-5">
-      <Link href={`/coach/clients/${id}`} className="text-sm text-emerald-800 underline">← {client.preferred_name}</Link>
+      <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
       <h1 className="text-2xl font-bold text-zinc-900">Food preferences and habits</h1>
       <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-800">
         <p>Food information is always optional. Coaching continues fully whatever the client chooses to share. Record only what they volunteer.</p>

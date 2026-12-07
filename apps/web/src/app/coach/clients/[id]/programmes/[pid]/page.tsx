@@ -52,7 +52,7 @@ export default async function ProgrammePage({
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={`/coach/clients/${id}/programmes`} className="text-sm text-emerald-800 underline">← {client.preferred_name}&apos;s programmes</Link>
+      <Link href={`/coach/clients/${id}/programmes`} className="text-sm text-orange-800 underline">← {client.preferred_name}&apos;s programmes</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-zinc-900">{p.title}</h1>
@@ -118,7 +118,7 @@ export default async function ProgrammePage({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-zinc-900">Add an exercise</h2>
             {env ? (
-              <Link href={`?${new URLSearchParams({ ...(day ? { day } : {}), ...(all === "1" ? {} : { all: "1" }) })}`} className="text-sm text-emerald-800 underline">
+              <Link href={`?${new URLSearchParams({ ...(day ? { day } : {}), ...(all === "1" ? {} : { all: "1" }) })}`} className="text-sm text-orange-800 underline">
                 {all === "1" ? "Show only exercises that fit" : "Show all exercises"}
               </Link>
             ) : null}

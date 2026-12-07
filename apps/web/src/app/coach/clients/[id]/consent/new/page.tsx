@@ -10,7 +10,7 @@ export default async function NewConsentPage({ params }: { params: Promise<{ id:
   if (!client) notFound();
   return (
     <div className="flex max-w-2xl flex-col gap-5">
-      <Link href={`/coach/clients/${id}`} className="text-sm text-emerald-800 underline">← {client.preferred_name}</Link>
+      <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
       <h1 className="text-2xl font-bold text-zinc-900">Record consent</h1>
       <p className="text-sm text-zinc-600">
         Go through the printed form with {client.preferred_name}. Tick exactly what they agreed to and signed, then upload a photo or scan of the signed form.

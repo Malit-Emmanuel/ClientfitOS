@@ -63,7 +63,7 @@ export function QuestionnaireEditor({ id, versionLabel, sourceNote, content }: {
           {state.problems?.length ? <ul className="mt-1 list-disc pl-5">{state.problems.map((p) => <li key={p}>{p}</li>)}</ul> : null}
         </div>
       ) : null}
-      {state?.saved ? <p role="status" className="text-sm text-emerald-800">Draft saved.</p> : null}
+      {state?.saved ? <p role="status" className="text-sm text-orange-800">Draft saved.</p> : null}
       <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-zinc-200 bg-white py-3">
         <button type="submit" name="intent" value="save" disabled={pending} className={secondaryButton}>Save draft</button>
         <button type="submit" name="intent" value="lock" disabled={pending} className={primaryButton}>Checked word for word — lock it</button>

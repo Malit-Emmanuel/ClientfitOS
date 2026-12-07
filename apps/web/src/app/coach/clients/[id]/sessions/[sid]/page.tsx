@@ -28,7 +28,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     for (const s of sets ?? []) groups.set(s.exercise_id, [...(groups.get(s.exercise_id) ?? []), s]);
     return (
       <div className="flex flex-col gap-5">
-        <Link href={`/coach/clients/${id}/sessions`} className="text-sm text-emerald-800 underline">← {client.preferred_name}&apos;s sessions</Link>
+        <Link href={`/coach/clients/${id}/sessions`} className="text-sm text-orange-800 underline">← {client.preferred_name}&apos;s sessions</Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-zinc-900">{session.day_label ?? "Free session"}</h1>
           <StatusBadge tone={session.status === "completed" ? "green" : session.status === "attempted" ? "red" : session.status === "skipped" ? "grey" : "amber"}>{session.status === "attempted" ? "stopped early" : session.status}</StatusBadge>
@@ -62,7 +62,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href={`/coach/clients/${id}/sessions`} className="text-sm text-emerald-800 underline">← {client.preferred_name}&apos;s sessions</Link>
+      <Link href={`/coach/clients/${id}/sessions`} className="text-sm text-orange-800 underline">← {client.preferred_name}&apos;s sessions</Link>
       <h1 className="text-2xl font-bold text-zinc-900">{session.day_label ?? "Free session"} — {client.preferred_name}</h1>
       <SessionLogger
         clientId={id}

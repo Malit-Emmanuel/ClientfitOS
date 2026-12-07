@@ -15,7 +15,7 @@ export default async function NewProgrammePage({ params }: { params: Promise<{ i
   if (!client) notFound();
   return (
     <div className="flex max-w-2xl flex-col gap-5">
-      <Link href={`/coach/clients/${id}/programmes`} className="text-sm text-emerald-800 underline">← Programmes</Link>
+      <Link href={`/coach/clients/${id}/programmes`} className="text-sm text-orange-800 underline">← Programmes</Link>
       <h1 className="text-2xl font-bold text-zinc-900">New programme for {client.preferred_name}</h1>
       <NewProgrammeForm
         clientId={id}

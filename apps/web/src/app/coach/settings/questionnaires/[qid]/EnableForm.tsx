@@ -14,7 +14,7 @@ export function EnableForm({ id, permission }: { id: string; permission: string 
         <input id="permission_reference" name="permission_reference" defaultValue={permission} placeholder="e.g. Email from PAR-Q+ Collaboration, 12 Jan 2027, ref …" className={field} />
       </div>
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="confirm" className="mt-0.5 h-5 w-5 accent-emerald-700" />
+        <input type="checkbox" name="confirm" className="mt-0.5 h-5 w-5 accent-orange-700" />
         I confirm this written permission covers showing the PAR-Q+ in ClientFit OS for my coaching business.
       </label>
       {state?.error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p> : null}

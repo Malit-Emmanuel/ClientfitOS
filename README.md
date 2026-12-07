@@ -1,4 +1,8 @@
+<p><img src="apps/web/public/fuego-logo.png" alt="FUEGO Group of Companies" width="220"></p>
+
 # ClientFit OS
+
+*A FUEGO Group of Companies product.*
 
 **A secure client-management platform for fitness and wellness coaching, built by Emmanuel Malit** — fitness coach since 2010 and data engineer (ALX Africa).
 

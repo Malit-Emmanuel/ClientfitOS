@@ -38,14 +38,14 @@ export default async function ExercisesPage({
     return `/coach/exercises${s ? `?${s}` : ""}`;
   };
   const chip = (active: boolean) =>
-    `rounded-full border px-3 py-1 text-sm ${active ? "border-emerald-700 bg-emerald-700 text-white" : "border-zinc-300 text-zinc-800 hover:border-emerald-700"}`;
+    `rounded-full border px-3 py-1 text-sm ${active ? "border-orange-700 bg-orange-700 text-white" : "border-zinc-300 text-zinc-800 hover:border-orange-700"}`;
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="text-2xl font-bold text-zinc-900">Exercise library</h1>
         <div className="flex flex-wrap gap-2">
-          <Link href="/coach/exercises/new" className="rounded-full bg-emerald-700 px-3 py-1 text-sm font-semibold text-white">+ Add exercise</Link>
+          <Link href="/coach/exercises/new" className="rounded-full bg-orange-700 px-3 py-1 text-sm font-semibold text-white">+ Add exercise</Link>
           <Link href={link({ lang: undefined })} className={chip(!sw)}>English</Link>
           <Link href={link({ lang: "sw" })} className={chip(sw)}>Kiswahili</Link>
         </div>
@@ -80,7 +80,7 @@ export default async function ExercisesPage({
                 <span className="whitespace-nowrap rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-800">
                   {LEVELS[x.difficulty ?? 1]}
                 </span>
-                <Link href={`/coach/exercises/${x.id}/edit`} className="text-xs text-emerald-800 underline">Edit</Link>
+                <Link href={`/coach/exercises/${x.id}/edit`} className="text-xs text-orange-800 underline">Edit</Link>
               </div>
             </div>
             <p className="mt-2 text-sm text-zinc-800">{sw ? x.cues_sw ?? x.cues_en : x.cues_en}</p>

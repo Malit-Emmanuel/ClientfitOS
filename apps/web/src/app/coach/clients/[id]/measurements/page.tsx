@@ -28,7 +28,7 @@ export default async function MeasurementsPage({ params, searchParams }: { param
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={`/coach/clients/${id}`} className="text-sm text-emerald-800 underline">← {client.preferred_name}</Link>
+      <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-zinc-900">Measurements and tests</h1>
         <Link href={`/coach/clients/${id}/measurements/new`} className={primaryButton}>Record</Link>
@@ -76,12 +76,12 @@ export default async function MeasurementsPage({ params, searchParams }: { param
                         <form action={confirmMeasurement}>
                           <input type="hidden" name="measurement_id" value={m.id} />
                           <input type="hidden" name="client_id" value={id} />
-                          <button type="submit" className="text-sm text-emerald-800 underline">It&apos;s correct</button>
+                          <button type="submit" className="text-sm text-orange-800 underline">It&apos;s correct</button>
                         </form>
                       </>
                     ) : null}
                     {m.is_current ? (
-                      <Link href={`/coach/clients/${id}/measurements/new?type=${code}&supersedes=${m.id}`} className="text-sm text-emerald-800 underline">Correct</Link>
+                      <Link href={`/coach/clients/${id}/measurements/new?type=${code}&supersedes=${m.id}`} className="text-sm text-orange-800 underline">Correct</Link>
                     ) : null}
                   </div>
                 </li>

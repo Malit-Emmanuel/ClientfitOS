@@ -54,7 +54,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         {days.map((d) => {
           const list = (appts ?? []).filter((a) => toLocal(new Date(a.starts_at)).date === d);
           return (
-            <section key={d} className={`${card} ${d === today ? "border-emerald-600" : ""}`}>
+            <section key={d} className={`${card} ${d === today ? "border-orange-600" : ""}`}>
               <h2 className="font-semibold text-zinc-900">{dayName(d)}{d === today ? " · today" : ""}</h2>
               {list.length === 0 ? <p className="mt-1 text-sm text-zinc-600">Nothing booked.</p> : null}
               <ul className="mt-2 divide-y divide-zinc-100">
@@ -66,17 +66,17 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       <div>
                         <p className="font-medium text-zinc-900">
                           {toLocal(new Date(a.starts_at)).time}–{toLocal(new Date(a.ends_at)).time} ·{" "}
-                          <Link href={`/coach/clients/${a.client_id}`} className="text-emerald-800 underline">{name}</Link>
+                          <Link href={`/coach/clients/${a.client_id}`} className="text-orange-800 underline">{name}</Link>
                         </p>
                         <p className="text-zinc-700">{[a.environment, a.location_note, a.notes].filter(Boolean).join(" · ")}</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <StatusBadge tone={s.tone}>{s.text}</StatusBadge>
                         {a.session_id ? (
-                          <Link href={`/coach/clients/${a.client_id}/sessions/${a.session_id}`} className="text-emerald-800 underline">Open session</Link>
+                          <Link href={`/coach/clients/${a.client_id}/sessions/${a.session_id}`} className="text-orange-800 underline">Open session</Link>
                         ) : a.status === "confirmed" ? (
                           <>
-                            <Link href={`/coach/clients/${a.client_id}/sessions?appointment=${a.id}`} className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white">Start session</Link>
+                            <Link href={`/coach/clients/${a.client_id}/sessions?appointment=${a.id}`} className="rounded-lg bg-orange-700 px-3 py-1.5 font-semibold text-white">Start session</Link>
                             {(["no_show", "cancelled"] as const).map((st) => (
                               <form key={st} action={setAppointmentStatus}>
                                 <input type="hidden" name="appointment_id" value={a.id} />

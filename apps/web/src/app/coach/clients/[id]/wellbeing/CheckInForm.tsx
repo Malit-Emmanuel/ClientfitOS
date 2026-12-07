@@ -34,7 +34,7 @@ export function CheckInForm({ clientId }: { clientId: string }) {
             {[1, 2, 3, 4, 5].map((n) => (
               <label key={n} className="flex-1">
                 <input type="radio" name={name} value={n} className="peer sr-only" />
-                <span className="block cursor-pointer rounded-lg border border-zinc-300 bg-white py-2 text-center text-base font-semibold text-zinc-800 peer-checked:border-emerald-700 peer-checked:bg-emerald-700 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-600">{n}</span>
+                <span className="block cursor-pointer rounded-lg border border-zinc-300 bg-white py-2 text-center text-base font-semibold text-zinc-800 peer-checked:border-orange-700 peer-checked:bg-orange-700 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-orange-600">{n}</span>
               </label>
             ))}
           </div>

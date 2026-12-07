@@ -3,13 +3,14 @@ import "./globals.css";
 
 // System font stack: no web-font download, which keeps pages light on slow mobile data.
 export const metadata: Metadata = {
-  title: "ClientFit OS",
+  title: "ClientFit OS · FUEGO Group of Companies",
+  applicationName: "ClientFit OS",
   description: "Evidence-grounded fitness and wellness coaching records",
 };
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#ffffff",
+  themeColor: "#0a0a0a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -21,7 +21,7 @@ export default async function QuestionnaireVersionPage({ params }: { params: Pro
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <Link href="/coach/settings/questionnaires" className="text-sm text-emerald-800 underline">← Digital PAR-Q+</Link>
+      <Link href="/coach/settings/questionnaires" className="text-sm text-orange-800 underline">← Digital PAR-Q+</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-zinc-900">{v.instrument} · {v.version_label}</h1>
         <div className="flex gap-2">

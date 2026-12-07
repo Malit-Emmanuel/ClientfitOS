@@ -78,7 +78,7 @@ export function ExerciseForm({ values, others }: { values: ExerciseValues; other
         <div className="flex gap-4">
           {["gym", "home", "outdoor"].map((e) => (
             <label key={e} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="environments" value={e} defaultChecked={envs.has(e)} className="h-5 w-5 accent-emerald-700" />
+              <input type="checkbox" name="environments" value={e} defaultChecked={envs.has(e)} className="h-5 w-5 accent-orange-700" />
               {e[0].toUpperCase() + e.slice(1)}
             </label>
           ))}
@@ -90,13 +90,13 @@ export function ExerciseForm({ values, others }: { values: ExerciseValues; other
           <div>
             <p className="mb-1 text-sm font-medium text-zinc-800">All of these are needed</p>
             {EQUIPMENT.map((o) => (
-              <label key={o} className="flex items-center gap-2 text-sm"><input type="checkbox" name="equipment" value={o} defaultChecked={req.has(o)} className="h-4 w-4 accent-emerald-700" />{o}</label>
+              <label key={o} className="flex items-center gap-2 text-sm"><input type="checkbox" name="equipment" value={o} defaultChecked={req.has(o)} className="h-4 w-4 accent-orange-700" />{o}</label>
             ))}
           </div>
           <div>
             <p className="mb-1 text-sm font-medium text-zinc-800">Any one of these will do</p>
             {EQUIPMENT.map((o) => (
-              <label key={o} className="flex items-center gap-2 text-sm"><input type="checkbox" name="equipment_any" value={o} defaultChecked={any.has(o)} className="h-4 w-4 accent-emerald-700" />{o}</label>
+              <label key={o} className="flex items-center gap-2 text-sm"><input type="checkbox" name="equipment_any" value={o} defaultChecked={any.has(o)} className="h-4 w-4 accent-orange-700" />{o}</label>
             ))}
           </div>
         </div>
@@ -131,7 +131,7 @@ export function ExerciseForm({ values, others }: { values: ExerciseValues; other
         ))}
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="is_published" defaultChecked={values.is_published ?? true} className="h-5 w-5 accent-emerald-700" />
+        <input type="checkbox" name="is_published" defaultChecked={values.is_published ?? true} className="h-5 w-5 accent-orange-700" />
         Reviewed and ready to use
       </label>
       {state?.error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p> : null}

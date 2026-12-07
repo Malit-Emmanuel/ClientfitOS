@@ -39,7 +39,7 @@ export function GoalForm({ clientId }: { clientId: string }) {
         <input id="target_date" name="target_date" type="date" className={field} />
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="is_primary" className="h-5 w-5 accent-emerald-700" /> This is the main goal
+        <input type="checkbox" name="is_primary" className="h-5 w-5 accent-orange-700" /> This is the main goal
       </label>
       {state?.error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p> : null}
       <button type="submit" disabled={pending} className={`${primaryButton} self-start`}>{pending ? "Saving…" : "Save goal"}</button>

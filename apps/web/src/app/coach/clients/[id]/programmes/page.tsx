@@ -15,7 +15,7 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ id:
   const tone = (s: string) => (s === "active" ? "green" : s === "draft" ? "amber" : "grey") as "green" | "amber" | "grey";
   return (
     <div className="flex flex-col gap-5">
-      <Link href={`/coach/clients/${id}`} className="text-sm text-emerald-800 underline">← {client.preferred_name}</Link>
+      <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-zinc-900">Programmes</h1>
         <Link href={`/coach/clients/${id}/programmes/new`} className={primaryButton}>New programme</Link>

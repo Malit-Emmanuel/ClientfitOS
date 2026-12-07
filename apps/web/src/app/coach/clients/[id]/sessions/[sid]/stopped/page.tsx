@@ -17,7 +17,7 @@ export default async function StoppedPage({ params }: { params: Promise<{ id: st
       <p className="text-sm text-zinc-800">
         A safety incident has been recorded and the session is marked as stopped early. Training stays paused in your notes until you record the follow-up.
       </p>
-      <Link href={`/coach/clients/${id}`} className="text-sm font-medium text-emerald-800 underline">Back to the client</Link>
+      <Link href={`/coach/clients/${id}`} className="text-sm font-medium text-orange-800 underline">Back to the client</Link>
     </div>
   );
 }

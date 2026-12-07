@@ -54,7 +54,7 @@ export function BookingForm({ clients, defaultClient, defaultDate }: { clients: 
         </div>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="allow_overlap" className="h-5 w-5 accent-emerald-700" /> Allow overlap with another booking (e.g. small group)
+        <input type="checkbox" name="allow_overlap" className="h-5 w-5 accent-orange-700" /> Allow overlap with another booking (e.g. small group)
       </label>
       {state?.error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p> : null}
       <button type="submit" disabled={pending} className={`${primaryButton} self-start`}>{pending ? "Booking…" : "Book"}</button>

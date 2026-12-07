@@ -29,7 +29,7 @@ export default async function NewMeasurementPage({
 
   return (
     <div className="flex max-w-2xl flex-col gap-5">
-      <Link href={`/coach/clients/${id}/measurements`} className="text-sm text-emerald-800 underline">← {client.preferred_name}&apos;s measurements</Link>
+      <Link href={`/coach/clients/${id}/measurements`} className="text-sm text-orange-800 underline">← {client.preferred_name}&apos;s measurements</Link>
       <h1 className="text-2xl font-bold text-zinc-900">{correcting ? "Correct a measurement" : "Record a measurement or test"}</h1>
       {correcting ? (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950">

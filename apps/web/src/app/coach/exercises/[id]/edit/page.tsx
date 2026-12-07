@@ -13,7 +13,7 @@ export default async function EditExercisePage({ params }: { params: Promise<{ i
   if (!ex) notFound();
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <Link href="/coach/exercises" className="text-sm text-emerald-800 underline">← Exercise library</Link>
+      <Link href="/coach/exercises" className="text-sm text-orange-800 underline">← Exercise library</Link>
       <h1 className="text-2xl font-bold text-zinc-900">Edit {ex.name_en}</h1>
       <ExerciseForm values={ex} others={(all ?? []).map((e) => ({ id: e.id, label: `${e.code ?? ""} ${e.name_en}`.trim() }))} />
     </div>

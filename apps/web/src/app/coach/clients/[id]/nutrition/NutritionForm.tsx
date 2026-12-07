@@ -41,8 +41,8 @@ export function NutritionForm({ clientId, hasConsent, profile }: { clientId: str
       <fieldset className="flex flex-col gap-2">
         <legend className={label}>What does the client want to share?</legend>
         {LEVELS.map((l) => (
-          <label key={l.value} className={`flex gap-3 rounded-lg border p-3 ${level === l.value ? "border-emerald-700 bg-emerald-50" : "border-zinc-200 bg-white"} ${!hasConsent && l.value > 0 ? "opacity-50" : ""}`}>
-            <input type="radio" name="disclosure_level" value={l.value} checked={level === l.value} disabled={!hasConsent && l.value > 0} onChange={() => setLevel(l.value)} className="mt-1 h-5 w-5 accent-emerald-700" />
+          <label key={l.value} className={`flex gap-3 rounded-lg border p-3 ${level === l.value ? "border-orange-700 bg-orange-50" : "border-zinc-200 bg-white"} ${!hasConsent && l.value > 0 ? "opacity-50" : ""}`}>
+            <input type="radio" name="disclosure_level" value={l.value} checked={level === l.value} disabled={!hasConsent && l.value > 0} onChange={() => setLevel(l.value)} className="mt-1 h-5 w-5 accent-orange-700" />
             <span><span className="font-medium text-zinc-900">{l.title}</span><span className="block text-sm text-zinc-700">{l.body}</span></span>
           </label>
         ))}
@@ -85,7 +85,7 @@ export function NutritionForm({ clientId, hasConsent, profile }: { clientId: str
       ) : null}
 
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="is_paused" defaultChecked={p?.is_paused ?? false} className="h-5 w-5 accent-emerald-700" />
+        <input type="checkbox" name="is_paused" defaultChecked={p?.is_paused ?? false} className="h-5 w-5 accent-orange-700" />
         Client has paused food tracking (nothing is deleted)
       </label>
       {state?.error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p> : null}

@@ -14,7 +14,7 @@ export default async function EquipmentPage({ params }: { params: Promise<{ id: 
   const current = Object.fromEntries((rows ?? []).map((r) => [r.environment, { equipment: r.equipment as string[], notes: r.space_notes as string | null }]));
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <Link href={`/coach/clients/${id}`} className="text-sm text-emerald-800 underline">← {client.preferred_name}</Link>
+      <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
       <h1 className="text-2xl font-bold text-zinc-900">Where {client.preferred_name} trains</h1>
       <p className="text-sm text-zinc-700">Programmes will only suggest exercises that fit the equipment ticked here.</p>
       <EquipmentForm clientId={id} current={current} />
