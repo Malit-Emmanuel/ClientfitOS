@@ -16,7 +16,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const { data: client } = await supabase.from("clients").select("*").eq("id", id).maybeSingle();
   if (!client) notFound();
 
-  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }, { data: programmes }, { data: incidents }] = await Promise.all([
+  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }, { data: programmes }, { data: incidents }, { data: lastCheckIn }, { data: nutrition }] = await Promise.all([
     getReadiness(id),
     supabase.from("consent_records").select("id, purpose, notice_version, language, method, granted_at, withdrawn_at, evidence_path").eq("client_id", id).order("granted_at", { ascending: false }),
     supabase.from("screenings").select("id, instrument_version, outcome, restrictions, screened_at, valid_until, outcome_overridden, override_reason, form_path").eq("client_id", id).order("screened_at", { ascending: false }),
@@ -26,6 +26,8 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     supabase.from("measurement_types").select("code, name_en"),
     supabase.from("programmes").select("id, title, version, status").eq("client_id", id).in("status", ["active", "draft"]).order("created_at", { ascending: false }),
     supabase.from("safety_incidents").select("id, kind, description, occurred_at, status").eq("client_id", id).neq("status", "closed").order("occurred_at", { ascending: false }),
+    supabase.from("wellbeing_checkins").select("checked_at, sleep_hours, energy, recovery, stress").eq("client_id", id).order("checked_at", { ascending: false }).limit(1),
+    supabase.from("nutrition_profiles").select("disclosure_level, is_paused").eq("client_id", id).maybeSingle(),
   ]);
   const typeName = new Map((types ?? []).map((t) => [t.code, t.name_en]));
   const latestByType = new Map<string, NonNullable<typeof latestMeasures>[number]>();
@@ -167,6 +169,24 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         ) : (
           <p className="mt-3 text-sm text-zinc-700">No active or draft programme.</p>
         )}
+      </section>
+
+      <section className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-zinc-900">Wellbeing and food</h2>
+          <div className="flex gap-2">
+            <Link href={`/coach/clients/${id}/wellbeing`} className={secondaryButton}>Check-ins</Link>
+            <Link href={`/coach/clients/${id}/nutrition`} className={secondaryButton}>Food</Link>
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-zinc-800">
+          {lastCheckIn?.[0]
+            ? `Last check-in ${date(lastCheckIn[0].checked_at)}: sleep ${lastCheckIn[0].sleep_hours ?? "—"} h · energy ${lastCheckIn[0].energy ?? "—"}/5 · recovery ${lastCheckIn[0].recovery ?? "—"}/5 · stress ${lastCheckIn[0].stress ?? "—"}/5`
+            : "No check-ins yet."}
+        </p>
+        <p className="mt-1 text-sm text-zinc-800">
+          Food: {nutrition ? `level ${nutrition.disclosure_level}${nutrition.is_paused ? " (paused)" : ""}` : "nothing shared (level 0)"}
+        </p>
       </section>
 
       <section className={card}>
