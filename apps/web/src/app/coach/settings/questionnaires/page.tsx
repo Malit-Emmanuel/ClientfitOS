@@ -18,6 +18,7 @@ export default async function QuestionnairesPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       <h1 className="text-2xl font-bold text-zinc-900">Digital PAR-Q+</h1>
+      <Link href="/coach/settings/evidence" className="text-sm text-orange-800 underline">Evidence library for the AI →</Link>
       <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
         <p className="font-semibold">Switched off until permission is recorded</p>
         <p className="mt-1">

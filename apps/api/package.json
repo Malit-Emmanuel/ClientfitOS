@@ -4,20 +4,24 @@
   "private": true,
   "description": "ClientFit OS API and AI gateway (runs on Railway)",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "npm run build -w @clientfit/safety --prefix ../.. && tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "dev": "tsc -p tsconfig.json --watch",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "npm run build -w @clientfit/safety --prefix ../.. && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@nestjs/common": "^11",
     "@nestjs/core": "^11",
     "@nestjs/platform-express": "^11",
+    "@supabase/supabase-js": "^2.120.0",
     "reflect-metadata": "^0.2",
-    "rxjs": "^7"
+    "rxjs": "^7",
+    "@clientfit/safety": "*"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }

@@ -49,6 +49,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         <div className="flex flex-wrap items-center gap-2">
         <Link href={`/coach/clients/${id}/progress`} className="rounded-lg bg-zinc-950 px-3 py-1.5 text-sm font-semibold text-white">Progress</Link>
         <Link href={`/coach/clients/${id}/reports`} className="rounded-lg border border-zinc-950 px-3 py-1.5 text-sm font-semibold text-zinc-950">Reports</Link>
+        <Link href={`/coach/clients/${id}/ai`} className="rounded-lg border border-orange-700 px-3 py-1.5 text-sm font-semibold text-orange-800">AI assistant</Link>
         {readiness.readyToTrain ? (
           <StatusBadge tone="green">Ready to train</StatusBadge>
         ) : (

@@ -93,7 +93,7 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 | Q-25 / Q-26 | Equipment, incidents, conduct per gym | **Stage 3:** each gym's manager is responsible. Stages 1–2: only client safety incidents, recorded by Emmanuel. | Decided |
 | Q-28 | Legal review timing | **Before any real client data.** Build with synthetic data first. | Decided (lawyer Open) |
 | Q-29 | Facial recognition | **Dropped.** | Decided |
-| Q-30 | AI provider | **Decide after a test** on the golden test set in Phase 0. Must offer no-training on client data and a data processing agreement. | Open — Phase 0 |
+| Q-30 | AI provider | **Anthropic (Claude)** chosen by the owner on 7 Dec 2026, behind a provider-agnostic gateway. Default model: Claude Haiku (cheap); Sonnet if the golden test set shows it's needed. Still required before real client data: a no-training / zero-retention data agreement and a pass on the golden test set. Clients do not choose the AI; any new provider must pass the same test set first. | Decided (conditions open) |
 | Q-31 | Evidence library | **Starter list approved:** WHO physical activity guidelines, PAR-Q+, ACSM, NSCA, ISSN, Kenya healthy-diet guidelines, Kenya Food Composition Tables. | Decided |
 | Q-32 | Languages | **English + Swahili.** Stage 1: coach screens in English; consent forms and client reports in English or Swahili. Stage 2: client portal and AI in both. | Decided |
 | Q-34 | Repository approach | **New repo `clientfit`;** gymos26 untouched as reference. | Decided |

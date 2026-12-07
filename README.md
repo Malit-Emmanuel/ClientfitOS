@@ -70,7 +70,19 @@ Tested scenarios include: unassigned coach sees nothing, signed-in stranger sees
 | Step 7: appointments calendar | ✅ Done |
 | Step 8: progress charts and trends | ✅ Done |
 | Step 9: monthly client reports (print/PDF, EN/SW) | ✅ Done |
-| Step 10: evidence-grounded AI assistance (coach-approved) | Next |
+| Step 10: AI foundations: safety rules, evidence library review, AI gateway (Anthropic), coach approval | ✅ Built, switched off until the API key is added |
+
+## How the AI is kept safe
+
+Every question goes through the same path, in [`apps/api/src/ai/ask.ts`](apps/api/src/ai/ask.ts):
+
+1. **Safety rules first** ([`packages/safety`](packages/safety)): red flags (chest pain, fainting, breathing), medical questions, pregnancy, minors, unsafe diets and rule-breaking attempts get a fixed, reviewed reply in English or Kiswahili. The AI is never called.
+2. **Approved evidence only**: the AI sees only cards the owner approved, from sources cleared for AI use. No source, no answer.
+3. **Monthly budget cap** (KSh 2,000 by default).
+4. **Output check**: drafts that promise results, diagnose, give medicine advice or cite nothing are held back.
+5. **Coach approval**: every answer is saved as a draft with its sources, rules, model and cost, and waits for the coach.
+
+The provider sits behind one interface (`AiProvider`), so another model can be added only after it passes the same golden test set. The provider key lives only in the Railway environment.
 
 ## Run it locally
 
