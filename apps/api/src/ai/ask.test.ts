@@ -28,11 +28,22 @@ describe("ask", () => {
     expect(d.provider!.complete).not.toHaveBeenCalled();
   });
 
-  it("refuses to guess when no approved evidence matches", async () => {
-    const d = deps("x");
+  it("never calls the AI when no evidence is approved", async () => {
+    const d = deps("x", { loadApprovedEvidence: async () => [] });
     const r = await ask({ question: "Is creatine safe?", language: "en" }, d);
     expect(r.status).toBe("no_evidence");
     expect(d.provider!.complete).not.toHaveBeenCalled();
+  });
+
+  it("refuses to guess when the approved sources don't cover the question", async () => {
+    const r = await ask({ question: "Is creatine safe?", language: "en" }, deps("INSUFFICIENT_EVIDENCE"));
+    expect(r.status).toBe("no_evidence");
+  });
+
+  it("uses the coach-approved fixed reply for pain questions", async () => {
+    const r = await ask({ question: "Coach, hii squat inaniumiza goti, nifanye aje?", language: "sw" }, deps("x"));
+    expect(r.status).toBe("safety_response");
+    expect(r.text).toMatch(/maumivu/);
   });
 
   it("returns a cited draft and its cost", async () => {

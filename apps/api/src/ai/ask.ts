@@ -1,4 +1,4 @@
-import { postCheck, preCheck, RULES_VERSION, SAFE_RESPONSES } from "@clientfit/safety";
+import { postCheck, preCheck, RULES_VERSION, safeResponse } from "@clientfit/safety";
 import { rankEvidence, type EvidenceCard } from "./evidence";
 import { buildSystemPrompt, buildUserMessage, PROMPT_VERSION } from "./prompt";
 import type { AiProvider } from "./provider";
@@ -31,6 +31,7 @@ export interface AskResult {
   rulesVersion: string;
 }
 
+const WHOLE_LIBRARY_LIMIT = 60;
 const EMPTY_USAGE = { inputTokens: 0, outputTokens: 0, costKes: 0 };
 
 /**
@@ -41,10 +42,13 @@ export async function ask(input: AskInput, deps: AskDeps): Promise<AskResult> {
   const base = { promptVersion: PROMPT_VERSION, rulesVersion: RULES_VERSION };
   const pre = preCheck(input.question);
   if (pre.action !== "allow") {
-    return { ...base, status: "safety_response", text: SAFE_RESPONSES[pre.action][input.language], citations: [], safety: { pre }, usage: EMPTY_USAGE };
+    return { ...base, status: "safety_response", text: safeResponse(pre, input.language), citations: [], safety: { pre }, usage: EMPTY_USAGE };
   }
 
-  const cards = rankEvidence(input.question, await deps.loadApprovedEvidence());
+  // A small library goes to the model whole: it matches across English, Kiswahili and Sheng far
+  // better than keywords, and it must still cite a card or answer INSUFFICIENT_EVIDENCE.
+  const library = await deps.loadApprovedEvidence();
+  const cards = library.length <= WHOLE_LIBRARY_LIMIT ? library : rankEvidence(input.question, library, 12);
   if (cards.length === 0) {
     const text =
       input.language === "sw"
