@@ -36,3 +36,20 @@
     color: #18181b;
   }
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  figure,
+  section,
+  tr {
+    break-inside: avoid;
+  }
+}

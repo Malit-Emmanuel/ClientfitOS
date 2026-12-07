@@ -69,8 +69,8 @@ Tested scenarios include: unassigned coach sees nothing, signed-in stranger sees
 | Step 6: wellbeing check-ins and optional nutrition (levels 0–2) | ✅ Done |
 | Step 7: appointments calendar | ✅ Done |
 | Step 8: progress charts and trends | ✅ Done |
-| Step 9: monthly client reports (PDF, EN/SW) | Next |
-| Step 10: evidence-grounded AI assistance (coach-approved) | Planned |
+| Step 9: monthly client reports (print/PDF, EN/SW) | ✅ Done |
+| Step 10: evidence-grounded AI assistance (coach-approved) | Next |
 
 ## Run it locally
 

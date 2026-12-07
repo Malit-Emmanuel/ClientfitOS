@@ -85,7 +85,7 @@ export function LineChart({ title, unit, points, projection }: { title: string; 
           </div>
         ) : null}
       </div>
-      <details className="text-xs text-zinc-700">
+      <details className="text-xs text-zinc-700 print:hidden">
         <summary className="cursor-pointer">Show as table</summary>
         <table className="mt-1">
           <tbody>

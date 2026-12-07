@@ -59,7 +59,7 @@ export function BarChart({ title, unit, bars, note }: { title: string; unit: str
         ) : null}
       </div>
       {note ? <p className="text-xs text-zinc-600">{note}</p> : null}
-      <details className="text-xs text-zinc-700">
+      <details className="text-xs text-zinc-700 print:hidden">
         <summary className="cursor-pointer">Show as table</summary>
         <table className="mt-1"><tbody>{bars.map((b, i) => <tr key={i}><td className="pr-4">Week of {b.label}</td><td>{fmt(b.value, unit)}</td></tr>)}</tbody></table>
       </details>
