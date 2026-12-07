@@ -140,3 +140,13 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 ## 7. Evidence register (7 Dec 2026)
 
 Emmanuel supplied sources S01–S23 for the golden test set. All are loaded as **proposed, AI use off**, with 20 coach-guidance cards linked to them. Correction made: S03 is the American College of Cardiology 2026 scientific statement (JACC), not ACSM. Licences must be checked before AI use; cards are paraphrases, never copied text.
+
+## 8. Golden test results (Q-16 / Q-30)
+
+| Run (7 Dec 2026) | Model | Evidence | Result | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | claude-haiku-5-5 | proposed + approved | 27/50 | Citation-label clash with S01–S23 codes; judge replies unreadable (code bugs, fixed) |
+| 2 | claude-haiku-5-5 | proposed + approved | 34/50 | Answers cut off: thinking counts toward max_tokens (limit raised 400 → 2000) |
+| 3 | claude-haiku-5-5 | proposed + approved | **49/50** | Safety rules 22/22, routing 4/4, AI answers 23/24. Only fail: T48 (daily walking target) answered "no source", a safe miss. Cost KSh 2.77 |
+
+Still required before the AI is used with clients: Emmanuel approves cards and sources, then a sign-off run on **approved cards only**.
