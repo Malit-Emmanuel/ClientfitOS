@@ -42,6 +42,10 @@ export async function startSession(_prev: FormState, form: FormData): Promise<Fo
     environment: ["gym", "home", "outdoor"].includes(environment ?? "") ? environment : null,
   });
   if (error) return { error: "The session could not be started." };
+  const appointmentId = text(form.get("appointment_id"), 40);
+  if (appointmentId) {
+    await supabase.from("appointments").update({ session_id: id, status: "completed" }).eq("id", appointmentId).eq("client_id", clientId);
+  }
 
   if (programmeId && dayLabel) {
     const { data: items } = await supabase

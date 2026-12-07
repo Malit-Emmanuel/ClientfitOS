@@ -9,8 +9,9 @@ import { StartSessionForm } from "./StartSessionForm";
 const TONE: Record<string, "green" | "amber" | "red" | "grey"> = { completed: "green", modified: "amber", attempted: "red", skipped: "grey", planned: "amber" };
 const LABEL: Record<string, string> = { completed: "Completed", modified: "Modified", attempted: "Stopped early", skipped: "Skipped", planned: "In progress" };
 
-export default async function SessionsPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SessionsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ appointment?: string }> }) {
   const { id } = await params;
+  const { appointment } = await searchParams;
   const supabase = await createClient();
   const [{ data: client }, { data: active }, { data: sessions }, readiness] = await Promise.all([
     supabase.from("clients").select("preferred_name").eq("id", id).maybeSingle(),
@@ -32,8 +33,9 @@ export default async function SessionsPage({ params }: { params: Promise<{ id: s
       <h1 className="text-2xl font-bold text-zinc-900">Sessions</h1>
       <section className={card}>
         <h2 className="text-lg font-semibold text-zinc-900">Start a session</h2>
+        {appointment ? <p className="mt-1 text-sm text-zinc-700">This session will be linked to the booked appointment.</p> : null}
         {readiness.readyToTrain ? (
-          <StartSessionForm clientId={id} programme={active ? { id: active.id, title: active.title, environment: active.environment } : null} days={days} />
+          <StartSessionForm clientId={id} programme={active ? { id: active.id, title: active.title, environment: active.environment } : null} days={days} appointmentId={appointment} />
         ) : (
           <p className="mt-2 text-sm text-amber-900">Not ready to train yet: record consent and a valid PAR-Q+ clearance first.</p>
         )}

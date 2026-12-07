@@ -16,7 +16,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const { data: client } = await supabase.from("clients").select("*").eq("id", id).maybeSingle();
   if (!client) notFound();
 
-  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }, { data: programmes }, { data: incidents }, { data: lastCheckIn }, { data: nutrition }] = await Promise.all([
+  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }, { data: programmes }, { data: incidents }, { data: lastCheckIn }, { data: nutrition }, { data: upcoming }] = await Promise.all([
     getReadiness(id),
     supabase.from("consent_records").select("id, purpose, notice_version, language, method, granted_at, withdrawn_at, evidence_path").eq("client_id", id).order("granted_at", { ascending: false }),
     supabase.from("screenings").select("id, instrument_version, outcome, restrictions, screened_at, valid_until, outcome_overridden, override_reason, form_path").eq("client_id", id).order("screened_at", { ascending: false }),
@@ -28,6 +28,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     supabase.from("safety_incidents").select("id, kind, description, occurred_at, status").eq("client_id", id).neq("status", "closed").order("occurred_at", { ascending: false }),
     supabase.from("wellbeing_checkins").select("checked_at, sleep_hours, energy, recovery, stress").eq("client_id", id).order("checked_at", { ascending: false }).limit(1),
     supabase.from("nutrition_profiles").select("disclosure_level, is_paused").eq("client_id", id).maybeSingle(),
+    supabase.from("appointments").select("id, starts_at, location_note").eq("client_id", id).eq("status", "confirmed").gte("starts_at", new Date().toISOString()).order("starts_at").limit(5),
   ]);
   const typeName = new Map((types ?? []).map((t) => [t.code, t.name_en]));
   const latestByType = new Map<string, NonNullable<typeof latestMeasures>[number]>();
@@ -168,6 +169,25 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </ul>
         ) : (
           <p className="mt-3 text-sm text-zinc-700">No active or draft programme.</p>
+        )}
+      </section>
+
+      <section className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-zinc-900">Upcoming sessions</h2>
+          <Link href={`/coach/calendar?client=${id}`} className={secondaryButton}>Book</Link>
+        </div>
+        {upcoming?.length ? (
+          <ul className="mt-3 flex flex-col gap-1 text-sm text-zinc-900">
+            {upcoming.map((a) => (
+              <li key={a.id}>
+                {new Date(a.starts_at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" })}
+                {a.location_note ? ` · ${a.location_note}` : ""}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-zinc-700">Nothing booked.</p>
         )}
       </section>
 

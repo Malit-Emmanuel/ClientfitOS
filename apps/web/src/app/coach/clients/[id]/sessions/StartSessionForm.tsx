@@ -3,11 +3,12 @@ import { useActionState } from "react";
 import { startSession } from "@/app/coach/clients/session-actions";
 import { field, label, primaryButton } from "@/components/ui";
 
-export function StartSessionForm({ clientId, programme, days }: { clientId: string; programme: { id: string; title: string; environment: string | null } | null; days: string[] }) {
+export function StartSessionForm({ clientId, programme, days, appointmentId }: { clientId: string; programme: { id: string; title: string; environment: string | null } | null; days: string[]; appointmentId?: string }) {
   const [state, action, pending] = useActionState(startSession, undefined);
   return (
     <form action={action} className="mt-3 flex flex-col gap-4">
       <input type="hidden" name="client_id" value={clientId} />
+      {appointmentId ? <input type="hidden" name="appointment_id" value={appointmentId} /> : null}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="sm:col-span-3">
           <label htmlFor="plan_day" className={label}>What are you doing today?</label>

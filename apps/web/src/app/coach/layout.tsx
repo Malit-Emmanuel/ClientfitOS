@@ -11,9 +11,10 @@ export default async function CoachLayout({ children }: { children: ReactNode })
       <header className="border-b border-zinc-200 bg-white print:hidden">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/coach" className="text-sm font-bold uppercase tracking-widest text-emerald-700">ClientFit OS</Link>
-          <nav className="flex items-center gap-4 text-sm">
+          <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm">
             <Link href="/coach" className="font-medium text-zinc-800 hover:text-emerald-800">Home</Link>
             <Link href="/coach/clients" className="font-medium text-zinc-800 hover:text-emerald-800">Clients</Link>
+            <Link href="/coach/calendar" className="font-medium text-zinc-800 hover:text-emerald-800">Calendar</Link>
             <Link href="/coach/exercises" className="font-medium text-zinc-800 hover:text-emerald-800">Exercises</Link>
             {coach.role === "owner" ? <Link href="/coach/settings/questionnaires" className="font-medium text-zinc-800 hover:text-emerald-800">Settings</Link> : null}
             <form action="/auth/signout" method="post">

@@ -63,8 +63,9 @@ Tested scenarios include: unassigned coach sees nothing, signed-in stranger sees
 | Step 5: session logging (planned vs done) and red-flag stop | ✅ Done |
 | PAR-Q+ step-by-step recording + locked digital form engine | ✅ Done |
 | Step 6: wellbeing check-ins and optional nutrition (levels 0–2) | ✅ Done |
-| Step 7: appointments calendar | Next |
-| Steps 8–9: progress charts, monthly reports | Planned |
+| Step 7: appointments calendar | ✅ Done |
+| Step 8: progress charts and trends | Next |
+| Step 9: monthly client reports (PDF, EN/SW) | Planned |
 | Step 10: evidence-grounded AI assistance (coach-approved) | Planned |
 
 ## Run it locally
