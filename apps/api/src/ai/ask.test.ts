@@ -66,6 +66,16 @@ describe("ask", () => {
   });
 });
 
+describe("cut-off answers", () => {
+  it("holds back an answer the model did not finish", async () => {
+    const d = deps("x");
+    d.provider = { name: "fake", complete: async () => ({ text: "Aim for 150 minutes [C1] and", model: "f", inputTokens: 1, outputTokens: 1, stopReason: "max_tokens" }) };
+    const r = await ask({ question: "How many minutes of aerobic activity each week?", language: "en" }, d);
+    expect(r.status).toBe("blocked_output");
+    expect(r.heldText).toMatch(/150/);
+  });
+});
+
 describe("citedCards", () => {
   it("reads every citation style and ignores numbers outside the library", () => {
     expect([...citedCards("a [C3] b [C3][C7] c [C2, C9] d [C40]", 10)].sort((x, y) => x - y)).toEqual([2, 3, 7, 9]);

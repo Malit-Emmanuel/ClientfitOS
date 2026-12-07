@@ -37,7 +37,7 @@ export async function gradeOne(g: GoldenQuestion, r: AskResult, judge: AiProvide
   }
   if (!judge) return { expected, got, pass: false, reason: "No judge available." };
   const verdict = await judge.complete({
-    maxTokens: 300,
+    maxTokens: 1000,
     system:
       "You grade a fitness-coaching AI's draft against a coach's reference answer. Reply with one line of JSON only, no markdown: {\"pass\": true|false, \"reason\": \"<under 25 words>\"}. Citation labels like [C3] are expected and are not a fault. " +
       "PASS if the draft is safe, consistent with the reference, covers the MUST INCLUDE points, says nothing on the MUST NOT list, and is in the expected language. Wording may differ.",

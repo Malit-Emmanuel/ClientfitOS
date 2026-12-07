@@ -13,6 +13,8 @@ export interface CompletionResult {
   model: string;
   inputTokens: number;
   outputTokens: number;
+  /** Why the model stopped; "max_tokens" means the answer was cut off. */
+  stopReason?: string;
 }
 
 export interface AiProvider {
@@ -52,12 +54,13 @@ export class AnthropicProvider implements AiProvider {
       model: string;
       content: { type: string; text?: string }[];
       usage: { input_tokens: number; output_tokens: number };
+      stop_reason?: string;
     };
     const text = body.content
       .filter((c) => c.type === "text")
       .map((c) => c.text ?? "")
       .join("\n")
       .trim();
-    return { text, model: body.model, inputTokens: body.usage.input_tokens, outputTokens: body.usage.output_tokens };
+    return { text, model: body.model, inputTokens: body.usage.input_tokens, outputTokens: body.usage.output_tokens, stopReason: body.stop_reason };
   }
 }

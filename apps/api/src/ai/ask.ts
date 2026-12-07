@@ -69,12 +69,16 @@ export async function ask(input: AskInput, deps: AskDeps): Promise<AskResult> {
   const out = await deps.provider.complete({
     system: buildSystemPrompt(input.language),
     user: buildUserMessage(input.question, cards),
-    maxTokens: 400,
+    maxTokens: 2000, // headroom: newer models may use part of the budget before writing
   });
   const costUsd =
     (out.inputTokens * deps.priceUsdPerMTok.input + out.outputTokens * deps.priceUsdPerMTok.output) / 1_000_000;
   const usage = { inputTokens: out.inputTokens, outputTokens: out.outputTokens, costKes: Math.round(costUsd * deps.kesPerUsd * 100) / 100 };
   const meta = { model: out.model, provider: deps.provider.name };
+
+  if (out.stopReason === "max_tokens") {
+    return { ...base, ...meta, status: "blocked_output", text: "The AI draft was cut off before it finished, so it was held back.", heldText: out.text, citations: [], safety: { pre }, usage };
+  }
 
   if (out.text.includes("INSUFFICIENT_EVIDENCE")) {
     return { ...base, ...meta, status: "no_evidence", text: "The approved sources don't cover this. The coach will answer it.", citations: [], safety: { pre }, usage };
