@@ -7,7 +7,7 @@
 
 ## 0. Product scope (v2 decision)
 
-**Name:** ClientFit OS.
+**Name:** ClientFit OS — a **FUEGO Group of Companies** product (decision 7 Dec 2026). Brand colours black, white and orange; FUEGO group logo used for now. Whether FUEGO (rather than Emmanuel as an individual) becomes the legal operator and data controller is open — see F-6.
 
 **Rule:** ClientFit OS contains only what is needed to manage and coach clients. Everything else from GymOS26 is eliminated from the product.
 
@@ -114,6 +114,8 @@ From GymOS26, ClientFit OS borrows only: the visual design tokens and components
 **F-5 — gymos26 security fixes.** Done in pull request https://github.com/Malit-Emmanuel/gymos26/pull/2 (4 Dec 2026). After merging: check Firebase Auth for an `admin@izone.com` account, disable self sign-up, publish `firestore.rules`. Status: awaiting Emmanuel's merge.
 
 ---
+
+**F-6 — Brand vs legal operator.** The app now carries the FUEGO Group of Companies brand, but Q-01 records Emmanuel as an individual as the data controller. If FUEGO is (or will be) a registered company that operates the service, the consent form, privacy notice, ODPC registration and contracts should name it instead. Confirm with the lawyer. Status: Open.
 
 ## 5. Environment inventory (set up 4 Dec 2026)
 
