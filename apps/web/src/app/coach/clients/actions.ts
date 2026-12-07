@@ -97,6 +97,7 @@ export async function recordScreening(input: {
   general: Record<string, boolean>;
   followUpCompleted: boolean;
   followUp: Record<string, boolean>;
+  conditionsPresent?: Record<string, boolean>;
   restrictions: string | null;
   overrideToRestricted: boolean;
   overrideReason: string | null;
@@ -109,6 +110,9 @@ export async function recordScreening(input: {
   }
   const general = Object.fromEntries(Object.entries(input.general).filter(([k, v]) => /^q[1-7]$/.test(k) && typeof v === "boolean"));
   const followUp = Object.fromEntries(Object.entries(input.followUp).filter(([k, v]) => /^s([1-9]|10)$/.test(k) && typeof v === "boolean"));
+  const conditionsPresent = Object.fromEntries(
+    Object.entries(input.conditionsPresent ?? {}).filter(([k, v]) => /^s([1-9]|10)$/.test(k) && typeof v === "boolean"),
+  );
   const computed = parqOutcome({ general, followUp, followUpCompleted: input.followUpCompleted });
   if (input.overrideToRestricted && !input.overrideReason?.trim()) {
     return { error: "Say why you are marking this client as restricted." };
@@ -120,7 +124,8 @@ export async function recordScreening(input: {
     client_id: input.clientId,
     instrument: "PAR-Q+",
     instrument_version: PARQ_VERSION,
-    answers: { general, follow_up: followUp },
+    answers: { general, follow_up: followUp, conditions_present: conditionsPresent },
+    completion_method: "paper",
     follow_up_completed: input.followUpCompleted,
     outcome,
     outcome_overridden: input.overrideToRestricted,
@@ -132,5 +137,52 @@ export async function recordScreening(input: {
     form_path: input.formPath,
   });
   if (error) return { error: "Screening could not be saved. Please try again." };
+  return {};
+}
+
+export async function recordDigitalScreening(input: {
+  clientId: string;
+  versionId: string;
+  general: Record<string, boolean>;
+  conditionsPresent: Record<string, boolean>;
+  items: Record<string, boolean>;
+  signaturePath: string;
+  signedName: string;
+}): Promise<{ error?: string }> {
+  await requireCoach();
+  if (!input.signaturePath.startsWith(`${input.clientId}/screening/`)) return { error: "The signature is not linked to this client." };
+  const supabase = await createClient();
+  const { data: version } = await supabase
+    .from("questionnaire_versions")
+    .select("id, version_label, content, enabled, status")
+    .eq("id", input.versionId)
+    .maybeSingle();
+  if (!version || !version.enabled || version.status !== "locked") return { error: "The digital PAR-Q+ is not switched on." };
+
+  const { emptyContent, digitalOutcome } = await import("@/lib/questionnaire");
+  const content = { ...emptyContent(), ...(version.content as object) };
+  const bool = (r: Record<string, boolean>) => Object.fromEntries(Object.entries(r).filter(([k, v]) => /^[a-z0-9]{1,6}$/.test(k) && typeof v === "boolean"));
+  const general = bool(input.general);
+  const conditionsPresent = bool(input.conditionsPresent);
+  const items = bool(input.items);
+  const result = digitalOutcome(content, { general, conditionsPresent, items });
+  if (!result.complete) return { error: "Some questions are still unanswered." };
+
+  const now = new Date();
+  const { error } = await supabase.from("screenings").insert({
+    client_id: input.clientId,
+    instrument: "PAR-Q+",
+    instrument_version: version.version_label,
+    questionnaire_version_id: version.id,
+    completion_method: "digital",
+    answers: { general, follow_up: result.followUp, conditions_present: conditionsPresent, items, signed_name: input.signedName.slice(0, 120) },
+    follow_up_completed: Object.values(general).some(Boolean),
+    outcome: result.outcome,
+    referral_status: result.outcome === "refer" ? "referral_needed" : null,
+    screened_at: now.toISOString(),
+    valid_until: validUntil(now),
+    signature_path: input.signaturePath,
+  });
+  if (error) return { error: "Screening could not be saved." };
   return {};
 }
