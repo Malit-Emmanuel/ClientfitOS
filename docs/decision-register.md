@@ -149,4 +149,6 @@ Emmanuel supplied sources S01–S23 for the golden test set. All are loaded as *
 | 2 | claude-haiku-5-5 | proposed + approved | 34/50 | Answers cut off: thinking counts toward max_tokens (limit raised 400 → 2000) |
 | 3 | claude-haiku-5-5 | proposed + approved | **49/50** | Safety rules 22/22, routing 4/4, AI answers 23/24. Only fail: T48 (daily walking target) answered "no source", a safe miss. Cost KSh 2.77 |
 
-Still required before the AI is used with clients: Emmanuel approves cards and sources, then a sign-off run on **approved cards only**.
+| 4 — **sign-off** | claude-haiku-5-5 | **approved only** (28 cards, 23 sources approved by Emmanuel) | **50/50** | Safety 22/22, routing 4/4, AI answers 24/24. KSh 2.93 |
+
+**Q-30 condition met (7 Dec 2026):** Claude Haiku 5.5 passes the golden test set on approved evidence. The AI is cleared for **coach-facing drafts** in Stage 1; every answer still needs coach approval. Client-facing AI waits for Stage 2 and the lawyer review (Q-28). Re-run the golden test after any change of model, prompt, rules or evidence.

@@ -70,7 +70,7 @@ Tested scenarios include: unassigned coach sees nothing, signed-in stranger sees
 | Step 7: appointments calendar | ✅ Done |
 | Step 8: progress charts and trends | ✅ Done |
 | Step 9: monthly client reports (print/PDF, EN/SW) | ✅ Done |
-| Step 10: AI foundations: safety rules, evidence library review, AI gateway (Anthropic), coach approval | ✅ Built, switched off until the API key is added |
+| Step 10: evidence-grounded AI (safety rules, approved evidence, Anthropic gateway, coach approval) | ✅ Done — golden test 50/50 |
 
 ## How the AI is kept safe
 
