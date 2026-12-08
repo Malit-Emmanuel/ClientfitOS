@@ -38,7 +38,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard title="Sign in" subtitle="Coach workspace. You will confirm with your authenticator app next.">
+    <AuthCard title="Coach sign in" subtitle="Coach workspace. You will confirm with your authenticator app next.">
       <form onSubmit={signIn} className="flex flex-col gap-4">
         <div>
           <label htmlFor="email" className={labelClass}>Email</label>
@@ -48,12 +48,12 @@ export default function LoginPage() {
           <label htmlFor="password" className={labelClass}>Password</label>
           <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
         </div>
-        <button type="submit" disabled={busy} className={buttonClass}>{busy ? "Signing in…" : "Sign in"}</button>
+        <button type="submit" disabled={busy} className={buttonClass}>{busy ? "Signing in…" : "Let’s go"}</button>
       </form>
-      {message ? <p role="status" className="rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-800">{message}</p> : null}
+      {message ? <p role="status" className="rounded-lg bg-zinc-800 px-3 py-2 text-sm text-zinc-100">{message}</p> : null}
       <div className="flex justify-between text-sm">
-        <button type="button" onClick={resetPassword} className="font-medium text-orange-800 underline">Forgot password?</button>
-        <Link href="/signup" className="font-medium text-orange-800 underline">Create an account</Link>
+        <button type="button" onClick={resetPassword} className="font-medium text-orange-300 underline">Forgot password?</button>
+        <Link href="/signup" className="font-medium text-orange-300 underline">Create an account</Link>
       </div>
     </AuthCard>
   );

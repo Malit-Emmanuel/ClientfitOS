@@ -27,7 +27,7 @@ export default async function DigitalScreeningPage({ params }: { params: Promise
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
-      <h1 className="text-2xl font-bold text-zinc-900">{version.version_label}</h1>
+      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">{version.version_label}</h1>
       <p className="text-sm text-zinc-700">Hand the device to {client.preferred_name}. They answer and sign; you review the result together.</p>
       <DigitalParq clientId={id} versionId={version.id} clientName={client.full_name ?? client.preferred_name} content={content} />
     </div>

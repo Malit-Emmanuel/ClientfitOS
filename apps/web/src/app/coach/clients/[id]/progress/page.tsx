@@ -67,7 +67,7 @@ export default async function ProgressPage({ params }: { params: Promise<{ id: s
   return (
     <div className="flex flex-col gap-6">
       <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
-      <h1 className="text-2xl font-bold text-zinc-900">Progress — {client.preferred_name}</h1>
+      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Progress — {client.preferred_name}</h1>
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
@@ -84,14 +84,14 @@ export default async function ProgressPage({ params }: { params: Promise<{ id: s
       </section>
 
       <section className={`${card} flex flex-col gap-6`}>
-        <h2 className="text-lg font-semibold text-zinc-900">Training (weekly)</h2>
+        <h2 className="display text-2xl text-zinc-950">Training (weekly)</h2>
         <BarChart title="Sessions done per week" unit="" bars={weeks.map((w) => ({ label: label(w.week), value: w.sessions }))} note={missedTotal ? `${missedTotal} sessions were skipped, stopped early or not attended in this period.` : undefined} />
         <BarChart title="Training load per week (session RPE × minutes)" unit="AU" bars={weeks.map((w) => ({ label: label(w.week), value: w.srpeLoad }))} note="Counts only sessions with both a session RPE and a duration." />
         <BarChart title="Volume load per week (reps × kg)" unit="kg" bars={weeks.map((w) => ({ label: label(w.week), value: w.volumeKg }))} note="Weighted sets only; bodyweight and timed work are not included." />
       </section>
 
       <section className={`${card} flex flex-col gap-6`}>
-        <h2 className="text-lg font-semibold text-zinc-900">Measurements and tests</h2>
+        <h2 className="display text-2xl text-zinc-950">Measurements and tests</h2>
         {byType.size === 0 ? <p className="text-sm text-zinc-700">No measurements yet.</p> : null}
         {[...byType.entries()].map(([code, readings]) => {
           const t = typeMap.get(code);
@@ -133,7 +133,7 @@ export default async function ProgressPage({ params }: { params: Promise<{ id: s
       </section>
 
       <section className={`${card} flex flex-col gap-6`}>
-        <h2 className="text-lg font-semibold text-zinc-900">Wellbeing (weekly averages)</h2>
+        <h2 className="display text-2xl text-zinc-950">Wellbeing (weekly averages)</h2>
         {(checkins ?? []).length === 0 ? <p className="text-sm text-zinc-700">No check-ins in the last {WEEKS} weeks.</p> : null}
         {(["sleep", "energy", "recovery"] as const).map((k) => {
           const s = wbSeries(k);

@@ -23,7 +23,7 @@ export default async function QuestionnaireVersionPage({ params }: { params: Pro
     <div className="flex max-w-3xl flex-col gap-5">
       <Link href="/coach/settings/questionnaires" className="text-sm text-orange-800 underline">← Digital PAR-Q+</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-zinc-900">{v.instrument} · {v.version_label}</h1>
+        <h1 className="display text-5xl text-zinc-950 sm:text-6xl">{v.instrument} · {v.version_label}</h1>
         <div className="flex gap-2">
           <StatusBadge tone={v.status === "locked" ? "green" : v.status === "draft" ? "amber" : "grey"}>{v.status}</StatusBadge>
           {v.enabled ? <StatusBadge tone="green">in use</StatusBadge> : <StatusBadge tone="grey">off</StatusBadge>}
@@ -45,7 +45,7 @@ export default async function QuestionnaireVersionPage({ params }: { params: Pro
       ) : (
         <>
           <section className={card}>
-            <h2 className="text-lg font-semibold text-zinc-900">Locked wording</h2>
+            <h2 className="display text-2xl text-zinc-950">Locked wording</h2>
             <p className="text-xs text-zinc-600">Locked {v.locked_at ? new Date(v.locked_at).toLocaleString("en-GB") : ""} · {v.source_note ?? "no source note"}</p>
             <ol className="mt-3 list-decimal pl-5 text-sm text-zinc-900">
               {content.general.map((q) => <li key={q.id} className="py-0.5">{q.text}</li>)}

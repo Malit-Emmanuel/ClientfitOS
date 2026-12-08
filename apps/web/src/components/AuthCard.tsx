@@ -1,22 +1,60 @@
 import type { ReactNode } from "react";
-import { FuegoLogo } from "./Brand";
+import { FuegoFlame, ProductName } from "./Brand";
 
-export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+/**
+ * Sign-in style screens: a giant poster headline on the left and a black card on the right.
+ * On a phone the headline sits above the card.
+ */
+export function AuthCard({
+  title,
+  subtitle,
+  headline = ["Move", "with", "purpose"],
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  headline?: string[];
+  children: ReactNode;
+}) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center gap-6 px-5 py-12">
-      <div>
-        <FuegoLogo width={180} priority />
-        <p className="mt-4 text-sm font-bold uppercase tracking-widest text-zinc-950">ClientFit <span className="text-orange-700">OS</span></p>
-        <h1 className="mt-1 text-2xl font-bold text-zinc-900">{title}</h1>
-        {subtitle ? <p className="mt-2 text-sm leading-relaxed text-zinc-600">{subtitle}</p> : null}
-      </div>
-      {children}
-    </main>
+    <div className="flex min-h-screen flex-col bg-zinc-100">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-[5%] py-5">
+        <div className="flex items-center gap-2"><FuegoFlame size={34} /><ProductName /></div>
+        <span className="hidden text-sm text-zinc-600 sm:inline">A FUEGO Group of Companies product</span>
+      </header>
+
+      <main className="flex flex-1 flex-wrap items-center gap-10 px-[5%] pb-12 pt-2">
+        <section className="relative min-w-0 flex-[999_1_30rem]">
+          <h2 className="display text-[clamp(5rem,13vw,11.5rem)] [--split:44%]">
+            {headline.map((word, i) => (
+              <span key={i} className="split-text table">{word}</span>
+            ))}
+          </h2>
+          <p className="mt-6 max-w-xs text-base leading-relaxed text-zinc-800">
+            Evidence-based coaching. Every client, every session, every number in one place.
+          </p>
+        </section>
+
+        <section className="flex w-full max-w-md flex-[1_1_20rem] flex-col gap-5 rounded-[1.75rem] bg-zinc-950 p-8 text-white">
+          <div>
+            <h1 className="display text-5xl text-white">{title}</h1>
+            <div className="mt-3 h-1 w-14 rounded bg-orange-600" />
+            {subtitle ? <p className="mt-4 text-sm leading-relaxed text-zinc-300">{subtitle}</p> : null}
+          </div>
+          {children}
+        </section>
+      </main>
+
+      <footer className="flex flex-wrap items-center justify-between gap-4 bg-zinc-950 px-[5%] py-4 text-sm text-zinc-200">
+        <span>ClientFit OS · English · Kiswahili</span>
+        <span className="rounded-full bg-orange-600 px-4 py-2 font-bold text-zinc-950">Train smart. Train safe.</span>
+      </footer>
+    </div>
   );
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-zinc-300 px-3 py-3 text-base text-zinc-900 outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20";
+  "w-full rounded-xl border border-zinc-700 !bg-zinc-900 px-3.5 py-3 text-base !text-white outline-none placeholder:text-zinc-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30";
 export const buttonClass =
-  "w-full rounded-lg bg-orange-700 px-4 py-3 text-base font-semibold text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-60";
-export const labelClass = "mb-1 block text-sm font-medium text-zinc-800";
+  "w-full rounded-full bg-orange-600 px-4 py-3.5 text-base font-bold uppercase tracking-wider text-zinc-950 hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-60";
+export const labelClass = "mb-1.5 block text-sm font-semibold text-zinc-100";

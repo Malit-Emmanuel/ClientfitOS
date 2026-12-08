@@ -8,7 +8,7 @@ export function EnableForm({ id, permission }: { id: string; permission: string 
   return (
     <form action={action} className={`${card} flex flex-col gap-3`}>
       <input type="hidden" name="id" value={id} />
-      <h2 className="text-lg font-semibold text-zinc-900">Switch on</h2>
+      <h2 className="display text-2xl text-zinc-950">Switch on</h2>
       <div>
         <label htmlFor="permission_reference" className={label}>Permission received from the PAR-Q+ Collaboration</label>
         <input id="permission_reference" name="permission_reference" defaultValue={permission} placeholder="e.g. Email from PAR-Q+ Collaboration, 12 Jan 2027, ref …" className={field} />

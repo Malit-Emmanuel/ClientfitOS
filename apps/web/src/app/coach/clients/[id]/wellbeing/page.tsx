@@ -39,7 +39,7 @@ export default async function WellbeingPage({ params }: { params: Promise<{ id: 
   return (
     <div className="flex flex-col gap-5">
       <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
-      <h1 className="text-2xl font-bold text-zinc-900">Wellbeing check-ins</h1>
+      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Wellbeing check-ins</h1>
       <p className="text-sm text-zinc-700">Self-reported and optional. These are signals for a conversation, not a diagnosis.</p>
 
       {prompts.map((p) => (
@@ -55,7 +55,7 @@ export default async function WellbeingPage({ params }: { params: Promise<{ id: 
       </section>
 
       <section className={card}>
-        <h2 className="text-lg font-semibold text-zinc-900">Record a check-in</h2>
+        <h2 className="display text-2xl text-zinc-950">Record a check-in</h2>
         <CheckInForm clientId={id} />
       </section>
 

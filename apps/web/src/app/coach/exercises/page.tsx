@@ -41,25 +41,31 @@ export default async function ExercisesPage({
     return `/coach/exercises${s ? `?${s}` : ""}`;
   };
   const chip = (active: boolean) =>
-    `rounded-full border px-3 py-1 text-sm ${active ? "border-orange-700 bg-orange-700 text-white" : "border-zinc-300 text-zinc-800 hover:border-orange-700"}`;
+    `flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${active ? "border-zinc-950 bg-zinc-950 text-white" : "border-zinc-300 text-zinc-800 hover:border-zinc-950"}`;
+  const heading = isBodyPart(part) ? (sw ? BODY_PARTS[part].sw : BODY_PARTS[part].en) : sw ? "Mazoezi" : "Library";
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-bold text-zinc-900">Exercise library</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-600">
+            Exercise library · {exercises?.length ?? 0} exercises
+          </p>
+          <h1 className="display mt-1 text-[clamp(4.5rem,12vw,8.5rem)] [--split:42%]"><span className="split-text inline-block">{heading}</span></h1>
+        </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/coach/exercises/new" className="rounded-full bg-orange-700 px-3 py-1 text-sm font-semibold text-white">+ Add exercise</Link>
+          <Link href="/coach/exercises/new" className="flex h-10 items-center rounded-full bg-orange-600 px-4 text-sm font-bold text-zinc-950 hover:bg-orange-500">+ Add exercise</Link>
           <Link href={link({ lang: undefined })} className={chip(!sw)}>English</Link>
           <Link href={link({ lang: "sw" })} className={chip(sw)}>Kiswahili</Link>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2" aria-label="Filter by body part">
+      <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filter by body part">
         <Link href={link({ part: undefined })} className={chip(!part)}>All</Link>
         {Object.entries(BODY_PARTS).map(([key, label]) => (
           <Link key={key} href={link({ part: key })} className={chip(part === key)}>{sw ? label.sw : label.en}</Link>
         ))}
-      </div>
+      </nav>
       <div className="flex flex-wrap gap-2" aria-label="Filter by where the client trains">
         <Link href={link({ env: undefined })} className={chip(!env)}>Anywhere</Link>
         {ENVIRONMENTS.map((e) => (
@@ -74,17 +80,17 @@ export default async function ExercisesPage({
 
       {groupByBodyPart(exercises ?? []).map((group) => (
       <section key={group.key} className="flex flex-col gap-3">
-      <h2 className="border-b border-zinc-200 pb-1 text-lg font-semibold text-zinc-900">
+      <h2 className="display border-b-2 border-zinc-950 pb-1 text-3xl text-zinc-950">
         {group.key === "none" ? "Not grouped yet" : sw ? BODY_PARTS[group.key].sw : BODY_PARTS[group.key].en}
-        <span className="ml-2 text-sm font-normal text-zinc-600">{group.items.length}</span>
+        <span className="ml-2 font-sans text-sm font-semibold text-orange-700">{group.items.length}</span>
       </h2>
       <ul className="grid gap-3 md:grid-cols-2">
         {group.items.map((x) => (
-          <li key={x.id} className="rounded-xl border border-zinc-200 bg-white p-4">
+          <li key={x.id} className="rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-mono text-zinc-600">{x.code}</p>
-                <h3 className="text-base font-semibold text-zinc-900">{sw ? x.name_sw ?? x.name_en : x.name_en}</h3>
+                <h3 className="text-base font-bold text-zinc-950">{sw ? x.name_sw ?? x.name_en : x.name_en}</h3>
                 <p className="text-sm text-zinc-600">{sw ? x.name_en : x.name_sw}</p>
               </div>
               <div className="flex flex-col items-end gap-1">
@@ -94,7 +100,7 @@ export default async function ExercisesPage({
                 {x.is_published ? null : (
                   <form action={setPublished} className="flex items-center gap-1">
                     <input type="hidden" name="id" value={x.id} />
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">Draft</span>
+                    <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-bold uppercase text-orange-900">Draft</span>
                     <button name="publish" value="1" className="text-xs font-semibold text-orange-800 underline">Publish</button>
                   </form>
                 )}

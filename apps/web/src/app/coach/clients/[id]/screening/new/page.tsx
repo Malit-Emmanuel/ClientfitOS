@@ -14,7 +14,7 @@ export default async function NewScreeningPage({ params }: { params: Promise<{ i
   return (
     <div className="flex max-w-2xl flex-col gap-5">
       <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
-      <h1 className="text-2xl font-bold text-zinc-900">Record PAR-Q+</h1>
+      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Record PAR-Q+</h1>
       {digital ? (
         <Link href={`/coach/clients/${id}/screening/digital`} className="rounded-xl border-2 border-orange-700 bg-orange-50 p-4 text-sm font-semibold text-orange-900">
           Fill in the digital {digital.version_label} with {client.preferred_name} →

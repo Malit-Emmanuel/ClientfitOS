@@ -71,9 +71,9 @@ export default function MfaPage() {
           : "Open your authenticator app and enter the 6-digit code for ClientFit OS."
       }
     >
-      {mode === "loading" ? <p className="text-sm text-zinc-600">Checking your account…</p> : null}
+      {mode === "loading" ? <p className="text-sm text-zinc-400">Checking your account…</p> : null}
       {mode === "enrol" && qr ? (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-zinc-200 p-4">
+        <div className="flex flex-col items-center gap-3 rounded-xl bg-white p-4 text-zinc-700">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={qr} alt="QR code to add ClientFit OS to your authenticator app" width={192} height={192} />
           {secret ? (
@@ -92,9 +92,9 @@ export default function MfaPage() {
           <button type="submit" disabled={busy} className={buttonClass}>{busy ? "Checking…" : "Verify"}</button>
         </form>
       ) : null}
-      {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-lg bg-red-950 px-3 py-2 text-sm text-red-200">{error}</p> : null}
       <form action="/auth/signout" method="post">
-        <button type="submit" className="text-sm font-medium text-zinc-600 underline">Sign out</button>
+        <button type="submit" className="text-sm font-medium text-zinc-400 underline">Sign out</button>
       </form>
     </AuthCard>
   );

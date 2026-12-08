@@ -16,7 +16,7 @@ export default async function NewProgrammePage({ params }: { params: Promise<{ i
   return (
     <div className="flex max-w-2xl flex-col gap-5">
       <Link href={`/coach/clients/${id}/programmes`} className="text-sm text-orange-800 underline">← Programmes</Link>
-      <h1 className="text-2xl font-bold text-zinc-900">New programme for {client.preferred_name}</h1>
+      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">New programme for {client.preferred_name}</h1>
       <NewProgrammeForm
         clientId={id}
         goals={(goals ?? []).map((g) => ({ id: g.id, label: `${GOAL_LABELS[g.goal_type] ?? g.goal_type}${g.description ? ` — ${g.description}` : ""}` }))}

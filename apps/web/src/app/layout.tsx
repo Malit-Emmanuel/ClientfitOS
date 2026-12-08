@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Anton } from "next/font/google";
 import "./globals.css";
 
-// System font stack: no web-font download, which keeps pages light on slow mobile data.
+// Body text uses the system font stack, which keeps pages light on slow mobile data.
+// Only the headline font (Anton, one weight, Latin only) is downloaded, and next/font self-hosts it.
+const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton", display: "swap" });
+
 export const metadata: Metadata = {
   title: "ClientFit OS · FUEGO Group of Companies",
   applicationName: "ClientFit OS",
@@ -15,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased" style={{ colorScheme: "light" }}>
+    <html lang="en" className={`${anton.variable} h-full antialiased`} style={{ colorScheme: "light" }}>
       <body className="min-h-full flex flex-col bg-white font-sans text-zinc-900">{children}</body>
     </html>
   );
