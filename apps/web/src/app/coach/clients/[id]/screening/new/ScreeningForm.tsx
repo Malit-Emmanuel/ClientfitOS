@@ -114,9 +114,10 @@ export function ScreeningForm({ clientId }: { clientId: string }) {
             <input id="completedOn" type="date" value={completedOn} max={today()} onChange={(e) => setCompletedOn(e.target.value)} className={field} />
           </div>
           <h2 className="text-base font-semibold text-zinc-900">Page 1 — general health questions</h2>
+          <p className="text-sm text-zinc-700">Copy the YES or NO the client ticked for each question on page 1 of the paper form.</p>
           <div>
             {GENERAL.map((k, i) => (
-              <YesNoRow key={k} text={`Question ${i + 1}`} value={general[k]} onChange={(v) => setGeneral((g) => ({ ...g, [k]: v }))} />
+              <YesNoRow key={k} text={`Page 1 · Question ${i + 1}`} value={general[k]} onChange={(v) => setGeneral((g) => ({ ...g, [k]: v }))} />
             ))}
           </div>
           <button type="button" disabled={!generalDone} onClick={() => setStep(2)} className={`${primaryButton} self-start`}>
@@ -131,9 +132,9 @@ export function ScreeningForm({ clientId }: { clientId: string }) {
           <p className="text-sm text-zinc-700">For each numbered section, first record whether the condition applies. Only if it does, record whether the client ticked YES to any of that section&apos;s questions.</p>
           {SECTIONS.map((k, i) => (
             <div key={k} className="rounded-lg border border-zinc-200 bg-white px-3">
-              <YesNoRow text={`Section ${i + 1}: condition applies?`} value={present[k]} onChange={(v) => setPresent((p) => ({ ...p, [k]: v }))} />
+              <YesNoRow text={`Pages 2–3 · Section ${i + 1}: did they answer YES to the section question?`} value={present[k]} onChange={(v) => setPresent((p) => ({ ...p, [k]: v }))} />
               {present[k] ? (
-                <YesNoRow text={`Section ${i + 1}: any YES to its follow-up questions?`} hint="e.g. 1a, 1b, 1c" value={anyYes[k]} onChange={(v) => setAnyYes((a) => ({ ...a, [k]: v }))} />
+                <YesNoRow text={`Section ${i + 1}: any YES to ${i + 1}a, ${i + 1}b, ${i + 1}c…?`} value={anyYes[k]} onChange={(v) => setAnyYes((a) => ({ ...a, [k]: v }))} />
               ) : null}
             </div>
           ))}
