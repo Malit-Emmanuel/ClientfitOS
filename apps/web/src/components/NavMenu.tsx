@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { FuegoFlame, ProductName } from "./Brand";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AppLogo } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
 
 export interface NavItem {
@@ -52,111 +52,97 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
 }
 
 /**
- * Left-side menu. On wide screens it is a slim black sidebar that is always there;
- * on a phone the top bar has a menu button that slides the same menu in from the left.
+ * Top bar: the menu button (lines) sits on the left. Clicking it drops down a compact
+ * menu, which disappears once a page is picked, on a click outside, or on Escape.
  */
 export function SideNav({ items, userLabel }: { items: NavItem[]; userLabel: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    document.addEventListener("mousedown", onClick);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.removeEventListener("mousedown", onClick);
     };
   }, [open]);
 
   const isActive = (href: string) => (href === "/coach" ? pathname === "/coach" : pathname.startsWith(href));
 
-  const menu = (
-    <div className="flex h-full flex-col">
-      <Link href="/coach" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 pb-5 pt-5">
-        <FuegoFlame size={28} />
-        <ProductName dark />
-      </Link>
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3">
-        <ul className="flex flex-col gap-1">
-          {items.map((item) => {
-            const active = isActive(item.href);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={`group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-semibold ${active ? "bg-zinc-900 text-white" : "text-zinc-300 hover:bg-zinc-900 hover:text-white"}`}
-                >
-                  <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? "bg-orange-600 text-zinc-950" : "bg-zinc-900 text-orange-500 group-hover:bg-zinc-800"}`}
-                  >
-                    <Icon name={item.icon} />
-                  </span>
-                  {item.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-      <div className="flex flex-col gap-3 border-t border-zinc-800 px-4 py-4">
-        <span className="truncate text-xs text-zinc-400">{userLabel}</span>
-        <div className="flex items-center gap-2">
-          <ThemeToggle className="h-9 w-9 border-zinc-700 text-white hover:border-orange-500 hover:text-orange-400" />
-          <form action="/auth/signout" method="post" className="flex-1">
-            <button type="submit" className="h-9 w-full rounded-full border border-zinc-700 text-sm font-semibold text-white hover:border-orange-500">
-              Sign out
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
-    <>
-      {/* Wide screens: fixed slim sidebar */}
-      <aside className="theme-fixed fixed inset-y-0 left-0 z-40 hidden w-56 border-r-4 border-orange-600 bg-zinc-950 text-white lg:block print:hidden">
-        {menu}
-      </aside>
+    <header className="theme-fixed sticky top-0 z-40 border-b-4 border-orange-600 bg-zinc-950 text-white print:hidden">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+        <div ref={wrapRef} className="relative flex items-center gap-3">
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="main-menu"
+            className={`flex h-10 w-10 items-center justify-center rounded-xl border focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${open ? "border-orange-600 bg-orange-600 text-zinc-950" : "border-zinc-700 hover:border-orange-500 hover:text-orange-400"}`}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              {open ? <path {...stroke} d="M6 6l12 12M18 6 6 18" /> : <path {...stroke} d="M4 6h16M4 12h16M4 18h16" />}
+            </svg>
+          </button>
+          <Link href="/coach" aria-label="ClientFit OS home"><AppLogo dark flame={26} /></Link>
 
-      {/* Phones and tablets: top bar with the menu button on the left */}
-      <header className="theme-fixed sticky top-0 z-40 flex items-center gap-3 border-b-4 border-orange-600 bg-zinc-950 px-3 py-2 text-white lg:hidden print:hidden">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          aria-expanded={open}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-700 hover:border-orange-500"
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path {...stroke} d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <Link href="/coach" className="flex items-center gap-2"><FuegoFlame size={26} /><ProductName dark /></Link>
-      </header>
-
-      {open ? (
-        <div className="fixed inset-0 z-50 lg:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/60" />
-          <div className="theme-fixed absolute inset-y-0 left-0 w-64 max-w-[80vw] border-r-4 border-orange-600 bg-zinc-950 text-white shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close menu"
-              className="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-lg bg-orange-600 text-zinc-950"
+          {open ? (
+            <div
+              id="main-menu"
+              className="absolute left-0 top-full z-50 mt-3 w-60 rounded-2xl border border-zinc-800 bg-zinc-950 p-2 text-white shadow-2xl"
             >
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <path {...stroke} d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            </button>
-            {menu}
-          </div>
+              <nav aria-label="Main">
+                <ul className="flex flex-col gap-0.5">
+                  {items.map((item) => {
+                    const active = isActive(item.href);
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={`group flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-semibold ${active ? "bg-zinc-900 text-white" : "text-zinc-300 hover:bg-zinc-900 hover:text-white"}`}
+                        >
+                          <span
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? "bg-orange-600 text-zinc-950" : "bg-zinc-900 text-orange-500 group-hover:bg-zinc-800"}`}
+                          >
+                            <Icon name={item.icon} />
+                          </span>
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+              <div className="mt-2 flex items-center justify-between gap-2 border-t border-zinc-800 px-2 pt-2">
+                <span className="truncate text-xs text-zinc-400">{userLabel}</span>
+                <form action="/auth/signout" method="post">
+                  <button type="submit" className="rounded-full border border-zinc-700 px-3 py-1.5 text-xs font-semibold text-white hover:border-orange-500">
+                    Sign out
+                  </button>
+                </form>
+              </div>
+            </div>
+          ) : null}
         </div>
-      ) : null}
-    </>
+        <ThemeToggle className="h-10 w-10 border-zinc-700 text-white hover:border-orange-500 hover:text-orange-400" />
+      </div>
+    </header>
   );
 }

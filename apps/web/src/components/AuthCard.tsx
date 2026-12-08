@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FuegoFlame, ProductName } from "./Brand";
+import { AppLogo, Copyright } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
 
 /**
@@ -20,16 +20,13 @@ export function AuthCard({
   return (
     <div className="flex min-h-screen flex-col bg-zinc-100">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5">
-        <div className="flex items-center gap-2"><FuegoFlame size={34} /><ProductName /></div>
-        <div className="flex items-center gap-4">
-          <span className="hidden text-sm text-zinc-600 sm:inline">A FUEGO Group of Companies product</span>
-          <ThemeToggle className="border-zinc-300 text-zinc-900 hover:border-zinc-950" />
-        </div>
+        <AppLogo flame={34} />
+        <ThemeToggle className="border-zinc-300 text-zinc-900 hover:border-zinc-950" />
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-wrap items-center gap-8 px-5 pb-10 pt-2 lg:gap-16">
         <section className="relative min-w-0 flex-[999_1_30rem]">
-          <h2 className="display text-[clamp(3.5rem,9vw,7.5rem)] [--split:44%]">
+          <h2 className="display text-[clamp(4.5rem,11vw,9.5rem)] [--split:44%]">
             {headline.map((word, i) => (
               <span key={i} className="split-text table">{word}</span>
             ))}
@@ -51,7 +48,7 @@ export function AuthCard({
 
       <footer className="theme-fixed bg-zinc-950 text-sm text-zinc-200">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
-          <span>ClientFit OS · English · Kiswahili</span>
+          <span><Copyright /> · English · Kiswahili</span>
           <span className="theme-fixed rounded-full bg-orange-600 px-4 py-2 font-bold text-zinc-950">Train smart. Train safe.</span>
         </div>
       </footer>

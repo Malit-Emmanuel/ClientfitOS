@@ -80,8 +80,9 @@ export default async function CoachHome() {
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-zinc-600">{dateLabel}</p>
-          <h1 className="display mt-2 text-[clamp(2.75rem,6vw,4.75rem)] [--split:46%]">
-            <span className="split-text inline-block">Today we train</span>
+          <h1 className="display mt-2 text-[clamp(4.5rem,11vw,9rem)] [--split:46%]">
+            <span className="split-text table">Today</span>
+            <span className="split-text table">we train</span>
           </h1>
         </div>
         <p className="max-w-sm text-sm leading-relaxed text-zinc-800 sm:text-base">

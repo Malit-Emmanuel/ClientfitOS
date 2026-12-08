@@ -11,13 +11,25 @@ export function FuegoFlame({ size = 28 }: { size?: number }) {
   return <Image src="/fuego-flame.png" alt="" aria-hidden width={Math.round((size * 105) / 128)} height={size} priority />;
 }
 
-export function ProductName({ dark = false }: { dark?: boolean }) {
+export function ProductName({ dark = false, size = "sm" }: { dark?: boolean; size?: "xs" | "sm" }) {
   return (
-    <span className="flex flex-col leading-tight">
-      <span className={`text-sm font-bold uppercase tracking-widest ${dark ? "theme-fixed text-white" : "text-zinc-950"}`}>
-        ClientFit <span className="text-orange-500">OS</span>
-      </span>
-      <span className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${dark ? "text-zinc-300" : "text-zinc-600"}`}>by FUEGO Group</span>
+    <span className={`whitespace-nowrap font-bold uppercase tracking-widest ${size === "xs" ? "text-[11px]" : "text-sm"} ${dark ? "theme-fixed text-white" : "text-zinc-950"}`}>
+      ClientFit <span className="text-orange-500">OS</span>
     </span>
   );
+}
+
+/** App logo: the FUEGO flame with the app name underneath. */
+export function AppLogo({ dark = false, flame = 30 }: { dark?: boolean; flame?: number }) {
+  return (
+    <span className="flex flex-col items-center gap-0.5 leading-none">
+      <FuegoFlame size={flame} />
+      <ProductName dark={dark} size="xs" />
+    </span>
+  );
+}
+
+/** Copyright line: the "by FUEGO Group" credit lives here rather than in the logo. */
+export function Copyright() {
+  return <>© {new Date().getFullYear()} ClientFit OS · by FUEGO Group of Companies</>;
 }

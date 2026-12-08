@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { requireCoach } from "@/lib/auth";
 import { SideNav, type NavItem } from "@/components/NavMenu";
+import { Copyright } from "@/components/Brand";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +20,13 @@ export default async function CoachLayout({ children }: { children: ReactNode })
       : []),
   ];
   return (
-    <div className="flex min-h-screen flex-col lg:pl-56 print:pl-0">
+    <div className="flex min-h-screen flex-col">
       <SideNav items={items} userLabel={coach.displayName ?? coach.email ?? ""} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       <footer className="border-t border-zinc-200 px-4 py-4 text-center text-xs text-zinc-600 print:hidden">
-        {coach.displayName ?? coach.email} · {coach.organisationName} · Development environment: synthetic data only · ClientFit OS, a FUEGO Group of Companies product
+        {coach.displayName ?? coach.email} · {coach.organisationName} · Development environment: synthetic data only
+        <br />
+        <Copyright />
       </footer>
     </div>
   );
