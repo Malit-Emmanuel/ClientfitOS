@@ -35,6 +35,11 @@ const ICONS = {
       <path d="m8.8 12 2.2 2.2 4.3-4.4" />
     </g>
   ),
+  activity: (
+    <g {...stroke}>
+      <path d="M3 12h4l3-7 4 14 3-7h4" />
+    </g>
+  ),
   forms: (
     <g {...stroke}>
       <rect x="5" y="3.5" width="14" height="17" rx="2" />

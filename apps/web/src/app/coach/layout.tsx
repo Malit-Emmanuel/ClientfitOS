@@ -16,6 +16,7 @@ export default async function CoachLayout({ children }: { children: ReactNode })
       ? ([
           { href: "/coach/settings/evidence", label: "Evidence & AI", hint: "Approve sources, run the golden test", icon: "evidence" },
           { href: "/coach/settings/questionnaires", label: "PAR-Q+ forms", hint: "Digital screening wording", icon: "forms" },
+          { href: "/coach/settings/activity", label: "Activity log", hint: "Who changed what, and when", icon: "activity" },
         ] satisfies NavItem[])
       : []),
   ];

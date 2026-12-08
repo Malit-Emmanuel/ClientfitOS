@@ -45,6 +45,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     { label: "Sessions", href: `/coach/clients/${id}/sessions`, icon: "M3.5 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v11.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2ZM3.5 10h17M8 3v4M16 3v4" },
     { label: "Wellbeing", href: `/coach/clients/${id}/wellbeing`, icon: "M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z" },
     { label: "Reports", href: `/coach/clients/${id}/reports`, icon: "M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM8.5 9.5h7M8.5 13h7M8.5 16.5h4" },
+    { label: "Privacy", href: `/coach/clients/${id}/privacy`, icon: "M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6L12 3ZM9.5 11.5v-1a2.5 2.5 0 0 1 5 0v1M9 11.5h6v4H9Z" },
     { label: "AI assistant", href: `/coach/clients/${id}/ai`, icon: "M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7Z", dark: true },
   ];
   const date = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -104,7 +105,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         </Link>
       </section>
 
-      <nav aria-label="Client sections" className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+      <nav aria-label="Client sections" className="grid grid-cols-4 gap-2 sm:grid-cols-7 sm:gap-3">
         {tiles.map((t) => (
           <Link
             key={t.label}

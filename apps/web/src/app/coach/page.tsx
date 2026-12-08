@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireCoach } from "@/lib/auth";
 import { addDays, fromLocal, toLocal, weekStart } from "@/lib/calendar";
 import { ENV_LABELS } from "@/lib/labels";
+import { daysLeft, isRequestKind, KIND_TEXT } from "@/lib/privacy";
 
 const DAY = 86_400_000;
 
@@ -22,6 +23,7 @@ export default async function CoachHome() {
     { count: draftCount },
     { data: incidents },
     { data: screenings },
+    { data: privacyRequests },
   ] = await Promise.all([
     supabase.from("clients").select("id, preferred_name").eq("status", "active"),
     supabase
@@ -41,6 +43,7 @@ export default async function CoachHome() {
     supabase.from("recommendations").select("id", { count: "exact", head: true }).eq("review_status", "pending"),
     supabase.from("safety_incidents").select("id, client_id, kind, clients(preferred_name)").neq("status", "closed").order("occurred_at", { ascending: false }),
     supabase.from("screenings").select("client_id, valid_until"),
+    supabase.from("data_requests").select("id, client_id, kind, due_on, clients(preferred_name)").in("status", ["open", "in_progress"]).order("due_on"),
   ]);
 
   const active = activeClients ?? [];
@@ -61,7 +64,11 @@ export default async function CoachHome() {
   const embeddedName = (c: unknown) => (Array.isArray(c) ? c[0]?.preferred_name : (c as { preferred_name?: string } | null)?.preferred_name) ?? "Client";
   const sessions = todays ?? [];
   const openIncidents = incidents ?? [];
-  const needsCount = openIncidents.length + expiring.length;
+  // Privacy requests overdue or due within 3 days.
+  const privacyDue = (privacyRequests ?? [])
+    .map((r) => ({ ...r, left: r.due_on ? daysLeft(r.due_on, today) : 99 }))
+    .filter((r) => r.left <= 3);
+  const needsCount = openIncidents.length + expiring.length + privacyDue.length;
 
   const hour = Number(toLocal(now).time.slice(0, 2));
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
@@ -144,6 +151,14 @@ export default async function CoachHome() {
                   <p className="mt-1 text-sm text-zinc-800">{inc.kind.replaceAll("_", " ")}. Record the follow-up before training again.</p>
                 </Link>
               ))}
+              {privacyDue.map((r) => (
+                <Link key={r.id} href={`/coach/clients/${r.client_id}/privacy`} className="rounded-2xl border border-red-300 bg-red-50 p-4 hover:border-red-600">
+                  <p className="font-bold text-zinc-950">
+                    {embeddedName(r.clients)} · privacy request {r.left < 0 ? `overdue by ${-r.left} day${r.left === -1 ? "" : "s"}` : r.left === 0 ? "due today" : `due in ${r.left} day${r.left === 1 ? "" : "s"}`}
+                  </p>
+                  <p className="mt-1 text-sm text-zinc-800">{isRequestKind(r.kind) ? KIND_TEXT[r.kind].label : r.kind}. The law sets this deadline.</p>
+                </Link>
+              ))}
               {expiring.map((e) => (
                 <Link key={e.id} href={`/coach/clients/${e.id}/screening/new`} className="rounded-2xl bg-zinc-100 p-4 hover:bg-zinc-200">
                   <p className="font-bold text-zinc-950">
@@ -154,7 +169,7 @@ export default async function CoachHome() {
               ))}
             </div>
           ) : (
-            <p className="rounded-2xl bg-zinc-100 p-4 text-sm text-zinc-800">All clear. No open safety incidents or PAR-Q+ renewals due.</p>
+            <p className="rounded-2xl bg-zinc-100 p-4 text-sm text-zinc-800">All clear. No open safety incidents, PAR-Q+ renewals or privacy deadlines.</p>
           )}
         </div>
       </section>

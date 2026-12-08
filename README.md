@@ -71,6 +71,8 @@ Tested scenarios include: unassigned coach sees nothing, signed-in stranger sees
 | Step 8: progress charts and trends | ✅ Done |
 | Step 9: monthly client reports (print/PDF, EN/SW) | ✅ Done |
 | Step 10: evidence-grounded AI (safety rules, approved evidence, Anthropic gateway, coach approval) | ✅ Done — golden test 50/50 |
+| Step 11: privacy requests with legal deadlines, full client record export, activity log | ✅ Done |
+| Bold black/orange UI, light and dark modes, installable web app, store-ready Android/iOS shells ([`mobile/`](mobile)) | ✅ Done |
 
 ## How the AI is kept safe
 
