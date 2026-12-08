@@ -24,6 +24,7 @@ export default async function CoachHome() {
     { data: incidents },
     { data: screenings },
     { data: privacyRequests },
+    { data: backupRuns },
   ] = await Promise.all([
     supabase.from("clients").select("id, preferred_name").eq("status", "active"),
     supabase
@@ -44,6 +45,9 @@ export default async function CoachHome() {
     supabase.from("safety_incidents").select("id, client_id, kind, clients(preferred_name)").neq("status", "closed").order("occurred_at", { ascending: false }),
     supabase.from("screenings").select("client_id, valid_until"),
     supabase.from("data_requests").select("id, client_id, kind, due_on, clients(preferred_name)").in("status", ["open", "in_progress"]).order("due_on"),
+    coach.role === "owner"
+      ? supabase.from("backup_runs").select("ok, finished_at, message").order("finished_at", { ascending: false }).limit(20)
+      : Promise.resolve({ data: null }),
   ]);
 
   const active = activeClients ?? [];
@@ -68,7 +72,23 @@ export default async function CoachHome() {
   const privacyDue = (privacyRequests ?? [])
     .map((r) => ({ ...r, left: r.due_on ? daysLeft(r.due_on, today) : 99 }))
     .filter((r) => r.left <= 3);
-  const needsCount = openIncidents.length + expiring.length + privacyDue.length;
+  // Owner only: nightly backup missing, failed, or older than 36 hours.
+  const lastGood = (backupRuns ?? []).find((r) => r.ok);
+  const lastRun = backupRuns?.[0];
+  const goodAgeHours = lastGood ? (now.getTime() - new Date(lastGood.finished_at).getTime()) / 3_600_000 : Infinity;
+  const backupAlert =
+    coach.role !== "owner"
+      ? null
+      : !lastGood
+        ? lastRun
+          ? "The nightly backup has not passed its restore check yet."
+          : "No tested backup yet. Turn on the nightly backup before real client data goes in."
+        : lastRun && !lastRun.ok
+          ? `Last night's backup failed. The last good one is ${Math.round(goodAgeHours)} hours old.`
+          : goodAgeHours > 36
+            ? `The last good backup is ${Math.round(goodAgeHours / 24)} days old. Check the backup job on Railway.`
+            : null;
+  const needsCount = openIncidents.length + expiring.length + privacyDue.length + (backupAlert ? 1 : 0);
 
   const hour = Number(toLocal(now).time.slice(0, 2));
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
@@ -145,6 +165,12 @@ export default async function CoachHome() {
           <h2 className="display mb-3 text-xl text-zinc-950 lg:text-2xl">Needs <span className="text-orange-700">you</span></h2>
           {needsCount ? (
             <div className="flex flex-col gap-2.5">
+              {backupAlert && (
+                <div className="rounded-2xl border border-red-300 bg-red-50 p-4">
+                  <p className="font-bold text-zinc-950">Backups · needs attention</p>
+                  <p className="mt-1 text-sm text-zinc-800">{backupAlert}</p>
+                </div>
+              )}
               {openIncidents.map((inc) => (
                 <Link key={inc.id} href={`/coach/clients/${inc.client_id}`} className="rounded-2xl border border-orange-300 bg-orange-50 p-4 hover:border-orange-600">
                   <p className="font-bold text-zinc-950">{embeddedName(inc.clients)} · safety incident open</p>
@@ -169,7 +195,7 @@ export default async function CoachHome() {
               ))}
             </div>
           ) : (
-            <p className="rounded-2xl bg-zinc-100 p-4 text-sm text-zinc-800">All clear. No open safety incidents, PAR-Q+ renewals or privacy deadlines.</p>
+            <p className="rounded-2xl bg-zinc-100 p-4 text-sm text-zinc-800">All clear. No open safety incidents, PAR-Q+ renewals, privacy deadlines or backup problems.</p>
           )}
         </div>
       </section>

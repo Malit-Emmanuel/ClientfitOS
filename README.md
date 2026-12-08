@@ -73,6 +73,7 @@ Tested scenarios include: unassigned coach sees nothing, signed-in stranger sees
 | Step 10: evidence-grounded AI (safety rules, approved evidence, Anthropic gateway, coach approval) | ✅ Done — golden test 50/50 |
 | Step 11: privacy requests with legal deadlines, full client record export, activity log | ✅ Done |
 | Bold black/orange UI, light and dark modes, installable web app, store-ready Android/iOS shells ([`mobile/`](mobile)) | ✅ Done |
+| Nightly backups with an automatic restore check, 30 days kept ([`backup/`](backup)) | ✅ Done |
 
 ## How the AI is kept safe
 
