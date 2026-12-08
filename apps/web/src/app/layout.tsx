@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: "ClientFit OS · FUEGO Group of Companies",
   applicationName: "ClientFit OS",
   description: "Evidence-grounded fitness and wellness coaching records",
+  // Home-screen app on iPhone/iPad: full screen, black status bar, short name under the icon.
+  appleWebApp: { capable: true, title: "ClientFit", statusBarStyle: "black" },
+  formatDetection: { telephone: false },
 };
 
 // Runs before the page paints, so there is no flash of the wrong theme.
