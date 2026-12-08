@@ -41,7 +41,7 @@ export default async function ExercisesPage({
     return `/coach/exercises${s ? `?${s}` : ""}`;
   };
   const chip = (active: boolean) =>
-    `flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${active ? "border-zinc-950 bg-zinc-950 text-white" : "border-zinc-300 text-zinc-800 hover:border-zinc-950"}`;
+    `flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${active ? "theme-fixed border-zinc-950 bg-zinc-950 text-white" : "border-zinc-300 text-zinc-800 hover:border-zinc-950"}`;
   const heading = isBodyPart(part) ? (sw ? BODY_PARTS[part].sw : BODY_PARTS[part].en) : sw ? "Mazoezi" : "Library";
 
   return (
@@ -54,7 +54,7 @@ export default async function ExercisesPage({
           <h1 className="display mt-1 text-[clamp(4.5rem,12vw,8.5rem)] [--split:42%]"><span className="split-text inline-block">{heading}</span></h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/coach/exercises/new" className="flex h-10 items-center rounded-full bg-orange-600 px-4 text-sm font-bold text-zinc-950 hover:bg-orange-500">+ Add exercise</Link>
+          <Link href="/coach/exercises/new" className="theme-fixed flex h-10 items-center rounded-full bg-orange-600 px-4 text-sm font-bold text-zinc-950 hover:bg-orange-500">+ Add exercise</Link>
           <Link href={link({ lang: undefined })} className={chip(!sw)}>English</Link>
           <Link href={link({ lang: "sw" })} className={chip(sw)}>Kiswahili</Link>
         </div>

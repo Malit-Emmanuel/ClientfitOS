@@ -90,7 +90,7 @@ export function NavMenu({ items, userLabel }: { items: NavItem[]; userLabel: str
         aria-controls={panelId}
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((o) => !o)}
-        className={`flex h-11 w-11 items-center justify-center rounded-xl border focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${open ? "border-orange-600 bg-orange-600 text-zinc-950" : "border-zinc-700 text-white hover:border-orange-500 hover:text-orange-400"}`}
+        className={`theme-fixed flex h-11 w-11 items-center justify-center rounded-xl border focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${open ? "border-orange-600 bg-orange-600 text-zinc-950" : "border-zinc-700 text-white hover:border-orange-500 hover:text-orange-400"}`}
       >
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           {open ? (
@@ -104,7 +104,7 @@ export function NavMenu({ items, userLabel }: { items: NavItem[]; userLabel: str
       {open ? (
         <div
           id={panelId}
-          className="absolute right-0 z-50 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-4 text-white shadow-2xl"
+          className="theme-fixed absolute right-0 z-50 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-4 text-white shadow-2xl"
         >
           <p aria-hidden="true" className="display pointer-events-none absolute -right-6 bottom-16 select-none text-[9rem] text-zinc-900 [writing-mode:vertical-rl]">
             Fuego
@@ -123,7 +123,7 @@ export function NavMenu({ items, userLabel }: { items: NavItem[]; userLabel: str
                       className={`flex items-center gap-3 rounded-2xl border p-2.5 ${active ? "border-orange-600" : "border-zinc-800 hover:border-zinc-600"}`}
                     >
                       <span
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${active ? "bg-orange-600 text-zinc-950" : "bg-zinc-900 text-orange-500"}`}
+                        className={`theme-fixed flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${active ? "bg-orange-600 text-zinc-950" : "bg-zinc-900 text-orange-500"}`}
                       >
                         <Icon name={item.icon} />
                       </span>
@@ -140,7 +140,7 @@ export function NavMenu({ items, userLabel }: { items: NavItem[]; userLabel: str
           <div className="relative mt-4 flex items-center justify-between gap-2 border-t border-zinc-800 pt-3">
             <span className="truncate text-xs text-zinc-400">{userLabel}</span>
             <form action="/auth/signout" method="post">
-              <button type="submit" className="rounded-full border border-zinc-700 px-4 py-2 text-sm font-semibold text-white hover:border-orange-500">
+              <button type="submit" className="theme-fixed rounded-full border border-zinc-700 px-4 py-2 text-sm font-semibold text-white hover:border-orange-500">
                 Sign out
               </button>
             </form>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { FuegoFlame, ProductName } from "./Brand";
+import { ThemeToggle } from "./ThemeToggle";
 
 /**
  * Sign-in style screens: a giant poster headline on the left and a black card on the right.
@@ -20,7 +21,10 @@ export function AuthCard({
     <div className="flex min-h-screen flex-col bg-zinc-100">
       <header className="flex flex-wrap items-center justify-between gap-3 px-[5%] py-5">
         <div className="flex items-center gap-2"><FuegoFlame size={34} /><ProductName /></div>
-        <span className="hidden text-sm text-zinc-600 sm:inline">A FUEGO Group of Companies product</span>
+        <div className="flex items-center gap-4">
+          <span className="hidden text-sm text-zinc-600 sm:inline">A FUEGO Group of Companies product</span>
+          <ThemeToggle className="border-zinc-300 text-zinc-900 hover:border-zinc-950" />
+        </div>
       </header>
 
       <main className="flex flex-1 flex-wrap items-center gap-10 px-[5%] pb-12 pt-2">
@@ -35,26 +39,26 @@ export function AuthCard({
           </p>
         </section>
 
-        <section className="flex w-full max-w-md flex-[1_1_20rem] flex-col gap-5 rounded-[1.75rem] bg-zinc-950 p-8 text-white">
+        <section className="theme-fixed flex w-full max-w-md flex-[1_1_20rem] flex-col gap-5 rounded-[1.75rem] bg-zinc-950 p-8 text-white">
           <div>
-            <h1 className="display text-5xl text-white">{title}</h1>
-            <div className="mt-3 h-1 w-14 rounded bg-orange-600" />
+            <h1 className="theme-fixed display text-5xl text-white">{title}</h1>
+            <div className="theme-fixed mt-3 h-1 w-14 rounded bg-orange-600" />
             {subtitle ? <p className="mt-4 text-sm leading-relaxed text-zinc-300">{subtitle}</p> : null}
           </div>
           {children}
         </section>
       </main>
 
-      <footer className="flex flex-wrap items-center justify-between gap-4 bg-zinc-950 px-[5%] py-4 text-sm text-zinc-200">
+      <footer className="theme-fixed flex flex-wrap items-center justify-between gap-4 bg-zinc-950 px-[5%] py-4 text-sm text-zinc-200">
         <span>ClientFit OS · English · Kiswahili</span>
-        <span className="rounded-full bg-orange-600 px-4 py-2 font-bold text-zinc-950">Train smart. Train safe.</span>
+        <span className="theme-fixed rounded-full bg-orange-600 px-4 py-2 font-bold text-zinc-950">Train smart. Train safe.</span>
       </footer>
     </div>
   );
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-zinc-700 !bg-zinc-900 px-3.5 py-3 text-base !text-white outline-none placeholder:text-zinc-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30";
+  "theme-fixed w-full rounded-xl border border-zinc-700 !bg-zinc-900 px-3.5 py-3 text-base !text-white outline-none placeholder:text-zinc-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30";
 export const buttonClass =
-  "w-full rounded-full bg-orange-600 px-4 py-3.5 text-base font-bold uppercase tracking-wider text-zinc-950 hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-60";
+  "theme-fixed w-full rounded-full bg-orange-600 px-4 py-3.5 text-base font-bold uppercase tracking-wider text-zinc-950 hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-60";
 export const labelClass = "mb-1.5 block text-sm font-semibold text-zinc-100";

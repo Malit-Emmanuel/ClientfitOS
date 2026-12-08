@@ -76,7 +76,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                           <Link href={`/coach/clients/${a.client_id}/sessions/${a.session_id}`} className="text-orange-800 underline">Open session</Link>
                         ) : a.status === "confirmed" ? (
                           <>
-                            <Link href={`/coach/clients/${a.client_id}/sessions?appointment=${a.id}`} className="rounded-lg bg-orange-700 px-3 py-1.5 font-semibold text-white">Start session</Link>
+                            <Link href={`/coach/clients/${a.client_id}/sessions?appointment=${a.id}`} className="theme-fixed rounded-lg bg-orange-700 px-3 py-1.5 font-semibold text-white">Start session</Link>
                             {(["no_show", "cancelled"] as const).map((st) => (
                               <form key={st} action={setAppointmentStatus}>
                                 <input type="hidden" name="appointment_id" value={a.id} />

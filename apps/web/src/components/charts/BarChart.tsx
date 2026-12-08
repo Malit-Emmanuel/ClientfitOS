@@ -23,7 +23,7 @@ export function BarChart({ title, unit, bars, note }: { title: string; unit: str
   const h = hover !== null ? bars[hover] : null;
 
   return (
-    <figure className="flex flex-col gap-2">
+    <figure className="theme-fixed flex flex-col gap-2 rounded-2xl bg-white p-3">
       <figcaption className="text-sm font-semibold text-zinc-900">{title}</figcaption>
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`${title}: ${bars.map((b) => `${b.label} ${fmt(b.value, unit)}`).join(", ")}`}>
@@ -53,7 +53,7 @@ export function BarChart({ title, unit, bars, note }: { title: string; unit: str
           <line x1={M.left} x2={W - M.right} y1={base} y2={base} stroke="#a1a1aa" />
         </svg>
         {h ? (
-          <div className="pointer-events-none absolute top-0 rounded-md bg-zinc-950 px-2 py-1 text-xs text-white shadow" style={{ left: `${((M.left + slot * (hover ?? 0) + slot / 2) / W) * 100}%`, transform: "translateX(-50%)" }}>
+          <div className="theme-fixed pointer-events-none absolute top-0 rounded-md bg-zinc-950 px-2 py-1 text-xs text-white shadow" style={{ left: `${((M.left + slot * (hover ?? 0) + slot / 2) / W) * 100}%`, transform: "translateX(-50%)" }}>
             Week of {h.label} · {fmt(h.value, unit)}
           </div>
         ) : null}

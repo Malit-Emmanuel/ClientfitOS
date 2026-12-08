@@ -88,7 +88,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
           <p className="text-sm font-semibold text-red-950">Chest pain, fainting, severe breathlessness, dizziness or anything that seems seriously wrong: stop now. If it is an emergency call 999 or 112 first.</p>
           <label htmlFor="what_happened" className="text-sm font-medium text-red-950">What happened (brief, factual)</label>
           <textarea id="what_happened" name="what_happened" rows={2} maxLength={1000} className={field} />
-          <button type="submit" className="self-start rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white">Stop session and record incident</button>
+          <button type="submit" className="theme-fixed self-start rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white">Stop session and record incident</button>
         </form>
       ) : null}
 
@@ -118,7 +118,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
                   <input aria-label="Load in kg" inputMode="decimal" placeholder={s.plannedLoadKg !== null ? `${s.plannedLoadKg} kg` : "kg"} value={s.loadKg ?? ""} onChange={(e) => update(i, { loadKg: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
                   <input aria-label="RPE" inputMode="decimal" placeholder="RPE" value={s.rpe ?? ""} onChange={(e) => update(i, { rpe: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
                   <div className="col-span-4 flex gap-2 sm:col-span-1">
-                    <button type="button" onClick={() => markDone(i)} className="flex-1 rounded bg-orange-700 px-3 py-2 text-sm font-semibold text-white">Done</button>
+                    <button type="button" onClick={() => markDone(i)} className="theme-fixed flex-1 rounded bg-orange-700 px-3 py-2 text-sm font-semibold text-white">Done</button>
                     <button type="button" onClick={() => update(i, { status: "skipped" })} className="rounded border border-zinc-300 px-3 py-2 text-sm">Skip</button>
                     {s.status !== "planned" ? <button type="button" onClick={() => update(i, { status: "planned" })} className="rounded px-2 py-2 text-xs underline">Undo</button> : null}
                   </div>

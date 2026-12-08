@@ -7,7 +7,7 @@ export default function Home() {
       title="Welcome"
       subtitle="Stage 1 is in development: a coach workspace for recording client screening, assessments, programmes, sessions and progress. This environment holds synthetic test data only."
     >
-      <Link href="/login" className="flex items-center justify-center rounded-full bg-orange-600 px-4 py-3.5 font-bold uppercase tracking-wider text-zinc-950 hover:bg-orange-500">
+      <Link href="/login" className="theme-fixed flex items-center justify-center rounded-full bg-orange-600 px-4 py-3.5 font-bold uppercase tracking-wider text-zinc-950 hover:bg-orange-500">
         Coach sign in
       </Link>
       <p className="text-xs leading-relaxed text-zinc-400">

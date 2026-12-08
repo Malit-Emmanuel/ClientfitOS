@@ -24,7 +24,7 @@ export function YesNoRow({ text, hint, value, onChange }: { text: string; hint?:
             aria-checked={value === v}
             onClick={() => onChange(v)}
             className={`min-w-16 rounded-lg border px-3 py-2 text-sm font-semibold ${
-              value === v ? (v ? "border-amber-600 bg-amber-100 text-amber-950" : "border-orange-700 bg-orange-700 text-white") : "border-zinc-300 bg-white text-zinc-800"
+              value === v ? (v ? "border-amber-600 bg-amber-100 text-amber-950" : "theme-fixed border-orange-700 bg-orange-700 text-white") : "border-zinc-300 bg-white text-zinc-800"
             }`}
           >
             {v ? "YES" : "NO"}
@@ -101,7 +101,7 @@ export function ScreeningForm({ clientId }: { clientId: string }) {
     <div className="flex flex-col gap-5">
       <ol className="flex gap-2 text-xs font-medium" aria-label="Progress">
         {Array.from({ length: totalSteps }, (_, i) => i + 1).map((n) => (
-          <li key={n} className={`rounded-full px-3 py-1 ${n === step ? "bg-orange-700 text-white" : n < step ? "bg-orange-100 text-orange-900" : "bg-zinc-100 text-zinc-700"}`}>
+          <li key={n} className={`rounded-full px-3 py-1 ${n === step ? "theme-fixed bg-orange-700 text-white" : n < step ? "bg-orange-100 text-orange-900" : "bg-zinc-100 text-zinc-700"}`}>
             {n === 1 ? "1. Page 1" : n === 2 && anyGeneralYes ? "2. Pages 2–3" : `${n}. Result`}
           </li>
         ))}

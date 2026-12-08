@@ -69,8 +69,8 @@ export default async function CoachHome() {
   const dateLabel = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Nairobi" });
 
   const tiles = [
-    { label: "Active clients", value: active.length, href: "/coach/clients", tone: "bg-zinc-950 text-white", sub: "text-zinc-400" },
-    { label: "Sessions this week", value: weekCount ?? 0, href: "/coach/calendar", tone: "bg-orange-600 text-zinc-950", sub: "text-zinc-950 font-semibold" },
+    { label: "Active clients", value: active.length, href: "/coach/clients", tone: "theme-fixed bg-zinc-950 text-white", sub: "text-zinc-400" },
+    { label: "Sessions this week", value: weekCount ?? 0, href: "/coach/calendar", tone: "theme-fixed bg-orange-600 text-zinc-950", sub: "text-zinc-950 font-semibold" },
     { label: "Check-ins due", value: checkInsDue, href: "/coach/clients", tone: "bg-zinc-100 text-zinc-950", sub: "text-zinc-600", hint: "No check-in in 7 days" },
     { label: "AI drafts to review", value: draftCount ?? 0, href: "/coach/clients", tone: "bg-zinc-100 text-orange-700", sub: "text-zinc-600" },
   ];
@@ -120,7 +120,7 @@ export default async function CoachHome() {
                   </span>
                   <Link
                     href={`/coach/clients/${a.client_id}/sessions?appointment=${a.id}`}
-                    className="shrink-0 rounded-full bg-zinc-950 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-800"
+                    className="theme-fixed shrink-0 rounded-full bg-zinc-950 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-800"
                   >
                     Start
                   </Link>

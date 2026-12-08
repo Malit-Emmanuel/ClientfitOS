@@ -92,7 +92,7 @@ export default async function EvidencePage() {
                   <p className="mt-1 text-sm text-zinc-800">{c.content}</p>
                   <form action={reviewChunk} className="mt-2 flex gap-2">
                     <input type="hidden" name="id" value={c.id} />
-                    {c.status !== "approved" ? <button name="decision" value="approved" className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white">Approve</button> : null}
+                    {c.status !== "approved" ? <button name="decision" value="approved" className="theme-fixed rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white">Approve</button> : null}
                     {c.status !== "retired" ? <button name="decision" value="retired" className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800">Retire</button> : null}
                     {c.status !== "proposed" ? <button name="decision" value="proposed" className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800">Undo</button> : null}
                   </form>

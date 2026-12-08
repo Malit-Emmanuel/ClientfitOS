@@ -46,7 +46,7 @@ export function LineChart({ title, unit, points, projection }: { title: string; 
 
   const h = hover !== null ? data[hover] : null;
   return (
-    <figure className="flex flex-col gap-2">
+    <figure className="theme-fixed flex flex-col gap-2 rounded-2xl bg-white p-3">
       <figcaption className="text-sm font-semibold text-zinc-900">{title}</figcaption>
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`${title}: ${data.length} readings, latest ${last ? fmt(last.v, unit) : "none"}`}>
@@ -80,7 +80,7 @@ export function LineChart({ title, unit, points, projection }: { title: string; 
           <rect x={M.left} y={0} width={W - M.left - M.right} height={H} fill="transparent" onPointerMove={onMove} onPointerLeave={() => setHover(null)} />
         </svg>
         {h ? (
-          <div className="pointer-events-none absolute top-0 rounded-md bg-zinc-950 px-2 py-1 text-xs text-white shadow" style={{ left: `${(x(h.t) / W) * 100}%`, transform: "translateX(-50%)" }}>
+          <div className="theme-fixed pointer-events-none absolute top-0 rounded-md bg-zinc-950 px-2 py-1 text-xs text-white shadow" style={{ left: `${(x(h.t) / W) * 100}%`, transform: "translateX(-50%)" }}>
             {shortDate(h.at)} · {fmt(h.v, unit)}
           </div>
         ) : null}

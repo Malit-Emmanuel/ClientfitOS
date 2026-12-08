@@ -14,7 +14,7 @@ export function FuegoFlame({ size = 28 }: { size?: number }) {
 export function ProductName({ dark = false }: { dark?: boolean }) {
   return (
     <span className="flex flex-col leading-tight">
-      <span className={`text-sm font-bold uppercase tracking-widest ${dark ? "text-white" : "text-zinc-950"}`}>
+      <span className={`text-sm font-bold uppercase tracking-widest ${dark ? "theme-fixed text-white" : "text-zinc-950"}`}>
         ClientFit <span className="text-orange-500">OS</span>
       </span>
       <span className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${dark ? "text-zinc-300" : "text-zinc-600"}`}>by FUEGO Group</span>

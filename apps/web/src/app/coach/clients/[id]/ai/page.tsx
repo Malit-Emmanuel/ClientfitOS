@@ -75,10 +75,10 @@ export default async function ClientAiPage({ params }: { params: Promise<{ id: s
                 <details>
                   <summary className="cursor-pointer text-sm text-orange-800">Edit before approving</summary>
                   <textarea name="text" rows={4} defaultValue={r.content.text} className={`${field} mt-2`} />
-                  <button name="decision" value="edited" className="mt-2 rounded-lg bg-zinc-950 px-3 py-1.5 text-sm font-semibold text-white">Save edit and approve</button>
+                  <button name="decision" value="edited" className="theme-fixed mt-2 rounded-lg bg-zinc-950 px-3 py-1.5 text-sm font-semibold text-white">Save edit and approve</button>
                 </details>
                 <div className="flex gap-2">
-                  <button name="decision" value="approved" className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white">Approve</button>
+                  <button name="decision" value="approved" className="theme-fixed rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white">Approve</button>
                   <button name="decision" value="rejected" className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800">Reject</button>
                 </div>
               </form>

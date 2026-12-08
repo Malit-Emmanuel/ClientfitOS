@@ -53,7 +53,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     <div className="flex flex-col gap-6">
       <Link href="/coach/clients" className="text-sm font-semibold text-orange-800 underline">← Clients</Link>
 
-      <section className="relative -mt-2 overflow-hidden rounded-[1.75rem] bg-zinc-950 px-5 pb-6 pt-5 text-white sm:px-8">
+      <section className="theme-fixed relative -mt-2 overflow-hidden rounded-[1.75rem] bg-zinc-950 px-5 pb-6 pt-5 text-white sm:px-8">
         <p aria-hidden="true" className="display pointer-events-none absolute -left-2 top-1 select-none text-[9rem] text-zinc-900 sm:text-[13rem]">
           Strong
         </p>
@@ -70,9 +70,9 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {readiness.readyToTrain ? (
-              <span className="rounded-full bg-green-700 px-3 py-1.5 text-xs font-bold text-white">Ready to train</span>
+              <span className="theme-fixed rounded-full bg-green-700 px-3 py-1.5 text-xs font-bold text-white">Ready to train</span>
             ) : (
-              <span className="rounded-full bg-amber-400 px-3 py-1.5 text-xs font-bold text-zinc-950">Not ready to train yet</span>
+              <span className="theme-fixed rounded-full bg-amber-400 px-3 py-1.5 text-xs font-bold text-zinc-950">Not ready to train yet</span>
             )}
             {environments?.length ? (
               <span className="rounded-full border border-zinc-700 px-3 py-1.5 text-xs">
@@ -88,7 +88,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           <p className="text-xs uppercase tracking-[0.06em] text-zinc-600">Sessions (4 wks)</p>
           <p className="display mt-1 text-5xl">{recentSessions ?? 0}</p>
         </div>
-        <div className="rounded-3xl bg-orange-600 p-4 text-zinc-950">
+        <div className="theme-fixed rounded-3xl bg-orange-600 p-4 text-zinc-950">
           <p className="text-xs font-semibold uppercase tracking-[0.06em]">Next session</p>
           <p className="display mt-1 text-3xl sm:text-4xl">
             {upcoming?.[0]
@@ -103,7 +103,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           <Link
             key={t.label}
             href={t.href}
-            className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl text-center text-sm font-semibold ${t.dark ? "bg-zinc-950 text-white hover:bg-zinc-800" : "border border-zinc-200 bg-white text-zinc-950 hover:border-zinc-950"}`}
+            className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl text-center text-sm font-semibold ${t.dark ? "theme-fixed bg-zinc-950 text-white hover:bg-zinc-800" : "border border-zinc-200 bg-white text-zinc-950 hover:border-zinc-950"}`}
           >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke={t.dark ? "#f97316" : "#c2410c"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d={t.icon} />
@@ -115,7 +115,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
 
       <Link
         href={`/coach/clients/${id}/sessions`}
-        className="flex h-14 items-center justify-center rounded-full bg-orange-600 font-bold uppercase tracking-[0.06em] text-zinc-950 hover:bg-orange-500"
+        className="theme-fixed flex h-14 items-center justify-center rounded-full bg-orange-600 font-bold uppercase tracking-[0.06em] text-zinc-950 hover:bg-orange-500"
       >
         Start today&apos;s session
       </Link>
@@ -208,7 +208,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                   <input type="hidden" name="incident_id" value={inc.id} />
                   <input type="hidden" name="client_id" value={id} />
                   <input name="follow_up" required maxLength={1000} placeholder="Follow-up, e.g. cleared by clinician on 12 Dec; resume at lower intensity" className="min-w-0 flex-1 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm" />
-                  <button type="submit" className="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white">Close incident</button>
+                  <button type="submit" className="theme-fixed rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white">Close incident</button>
                 </form>
               </li>
             ))}
