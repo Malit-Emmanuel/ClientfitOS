@@ -36,7 +36,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Calendar</h1>
+        <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Calendar</h1>
         <div className="flex items-center gap-2 text-sm">
           <Link href={`/coach/calendar?week=${addDays(monday, -7)}`} className="rounded-lg border border-zinc-300 px-3 py-1.5">← Previous</Link>
           <Link href="/coach/calendar" className="rounded-lg border border-zinc-300 px-3 py-1.5">This week</Link>

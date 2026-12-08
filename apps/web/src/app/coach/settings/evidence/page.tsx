@@ -25,13 +25,13 @@ export default async function EvidencePage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Evidence library</h1>
+      <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Evidence library</h1>
       <p className="text-sm text-zinc-700">
         The AI can only answer from cards you approve, from a source you approve and allow for AI use. No approved source means no AI answer.
         Read each card against the original document before you approve it.
       </p>
       <section className={card}>
-        <h2 className="display text-2xl text-zinc-950">Golden test (50 questions)</h2>
+        <h2 className="display text-xl text-zinc-950 lg:text-2xl">Golden test (50 questions)</h2>
         <p className="mt-1 text-sm text-zinc-700">Runs your 50 questions through the full AI path and grades each one against your answer. Run it before switching the AI on, and after any change of model or evidence.</p>
         <EvalForm />
         {runs?.length ? (
@@ -59,7 +59,7 @@ export default async function EvidencePage() {
           <section key={s.id} className={card}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h2 className="display text-2xl text-zinc-950">{s.title}</h2>
+                <h2 className="display text-xl text-zinc-950 lg:text-2xl">{s.title}</h2>
                 <p className="text-sm text-zinc-600">
                   {s.publisher} · {s.version} ·{" "}
                   {s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="text-orange-800 underline">open original</a> : null}

@@ -8,7 +8,7 @@ export default async function NewExercisePage() {
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       <Link href="/coach/exercises" className="text-sm text-orange-800 underline">← Exercise library</Link>
-      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Add an exercise</h1>
+      <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Add an exercise</h1>
       <ExerciseForm values={{}} others={(all ?? []).map((e) => ({ id: e.id, label: `${e.code ?? ""} ${e.name_en}`.trim() }))} />
     </div>
   );

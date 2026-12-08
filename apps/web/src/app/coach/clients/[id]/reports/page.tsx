@@ -23,7 +23,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ id: st
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
-      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Monthly reports</h1>
+      <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Monthly reports</h1>
       <form action={createReport} className={`${card} grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end`}>
         <input type="hidden" name="client_id" value={id} />
         <div>

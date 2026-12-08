@@ -15,7 +15,7 @@ export default async function ClientsPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Clients</h1>
+        <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Clients</h1>
         <Link href="/coach/clients/new" className={primaryButton}>Add client</Link>
       </div>
       {clients?.length ? (

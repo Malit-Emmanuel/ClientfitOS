@@ -30,7 +30,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
       <div className="flex flex-col gap-5">
         <Link href={`/coach/clients/${id}/sessions`} className="text-sm text-orange-800 underline">← {client.preferred_name}&apos;s sessions</Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="display text-5xl text-zinc-950 sm:text-6xl">{session.day_label ?? "Free session"}</h1>
+          <h1 className="display text-4xl text-zinc-950 lg:text-5xl">{session.day_label ?? "Free session"}</h1>
           <StatusBadge tone={session.status === "completed" ? "green" : session.status === "attempted" ? "red" : session.status === "skipped" ? "grey" : "amber"}>{session.status === "attempted" ? "stopped early" : session.status}</StatusBadge>
         </div>
         <div className={`${card} grid grid-cols-2 gap-3 text-sm sm:grid-cols-4`}>
@@ -63,7 +63,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   return (
     <div className="flex flex-col gap-4">
       <Link href={`/coach/clients/${id}/sessions`} className="text-sm text-orange-800 underline">← {client.preferred_name}&apos;s sessions</Link>
-      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">{session.day_label ?? "Free session"} — {client.preferred_name}</h1>
+      <h1 className="display text-4xl text-zinc-950 lg:text-5xl">{session.day_label ?? "Free session"} — {client.preferred_name}</h1>
       <SessionLogger
         clientId={id}
         session={{ id: session.id, readiness: session.readiness, sessionRpe: session.session_rpe === null ? null : Number(session.session_rpe), durationMin: session.duration_min, painReported: session.pain_reported, coachNotes: session.coach_notes, clientFeedback: session.client_feedback }}

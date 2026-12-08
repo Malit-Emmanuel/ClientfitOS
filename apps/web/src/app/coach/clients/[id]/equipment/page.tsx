@@ -15,7 +15,7 @@ export default async function EquipmentPage({ params }: { params: Promise<{ id: 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
-      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Where {client.preferred_name} trains</h1>
+      <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Where {client.preferred_name} trains</h1>
       <p className="text-sm text-zinc-700">Programmes will only suggest exercises that fit the equipment ticked here.</p>
       <EquipmentForm clientId={id} current={current} />
     </div>

@@ -30,7 +30,7 @@ export default async function MeasurementsPage({ params, searchParams }: { param
     <div className="flex flex-col gap-5">
       <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Measurements and tests</h1>
+        <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Measurements and tests</h1>
         <Link href={`/coach/clients/${id}/measurements/new`} className={primaryButton}>Record</Link>
       </div>
       {check ? (
@@ -48,7 +48,7 @@ export default async function MeasurementsPage({ params, searchParams }: { param
         return (
           <section key={code} className={card}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="display text-2xl text-zinc-950">{t?.name_en ?? code}</h2>
+              <h2 className="display text-xl text-zinc-950 lg:text-2xl">{t?.name_en ?? code}</h2>
               <span className="text-xs text-zinc-600">{CATEGORY_LABELS[t?.category ?? "other"]}</span>
             </div>
             {latest ? (

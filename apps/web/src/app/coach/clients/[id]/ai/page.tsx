@@ -40,7 +40,7 @@ export default async function ClientAiPage({ params }: { params: Promise<{ id: s
     <div className="flex max-w-3xl flex-col gap-5">
       <div>
         <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
-        <h1 className="mt-1 display text-5xl text-zinc-950 sm:text-6xl">AI assistant</h1>
+        <h1 className="mt-1 display text-4xl text-zinc-950 lg:text-5xl">AI assistant</h1>
         <p className="text-sm text-zinc-700">
           Answers come only from evidence you have approved, and every answer is a draft for you to check.
           Safety questions (chest pain, fainting, medicine, pregnancy and others) get a fixed, reviewed reply instead of the AI.

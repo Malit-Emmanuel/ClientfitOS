@@ -19,7 +19,7 @@ export function AuthCard({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-zinc-100">
-      <header className="flex flex-wrap items-center justify-between gap-3 px-[5%] py-5">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5">
         <div className="flex items-center gap-2"><FuegoFlame size={34} /><ProductName /></div>
         <div className="flex items-center gap-4">
           <span className="hidden text-sm text-zinc-600 sm:inline">A FUEGO Group of Companies product</span>
@@ -27,9 +27,9 @@ export function AuthCard({
         </div>
       </header>
 
-      <main className="flex flex-1 flex-wrap items-center gap-10 px-[5%] pb-12 pt-2">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-wrap items-center gap-8 px-5 pb-10 pt-2 lg:gap-16">
         <section className="relative min-w-0 flex-[999_1_30rem]">
-          <h2 className="display text-[clamp(5rem,13vw,11.5rem)] [--split:44%]">
+          <h2 className="display text-[clamp(3.5rem,9vw,7.5rem)] [--split:44%]">
             {headline.map((word, i) => (
               <span key={i} className="split-text table">{word}</span>
             ))}
@@ -39,9 +39,9 @@ export function AuthCard({
           </p>
         </section>
 
-        <section className="theme-fixed flex w-full max-w-md flex-[1_1_20rem] flex-col gap-5 rounded-[1.75rem] bg-zinc-950 p-8 text-white">
+        <section className="theme-fixed flex w-full max-w-md flex-[1_1_20rem] flex-col gap-5 rounded-3xl bg-zinc-950 p-6 sm:p-8 text-white">
           <div>
-            <h1 className="theme-fixed display text-5xl text-white">{title}</h1>
+            <h1 className="theme-fixed display text-4xl text-white">{title}</h1>
             <div className="theme-fixed mt-3 h-1 w-14 rounded bg-orange-600" />
             {subtitle ? <p className="mt-4 text-sm leading-relaxed text-zinc-300">{subtitle}</p> : null}
           </div>
@@ -49,9 +49,11 @@ export function AuthCard({
         </section>
       </main>
 
-      <footer className="theme-fixed flex flex-wrap items-center justify-between gap-4 bg-zinc-950 px-[5%] py-4 text-sm text-zinc-200">
-        <span>ClientFit OS · English · Kiswahili</span>
-        <span className="theme-fixed rounded-full bg-orange-600 px-4 py-2 font-bold text-zinc-950">Train smart. Train safe.</span>
+      <footer className="theme-fixed bg-zinc-950 text-sm text-zinc-200">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <span>ClientFit OS · English · Kiswahili</span>
+          <span className="theme-fixed rounded-full bg-orange-600 px-4 py-2 font-bold text-zinc-950">Train smart. Train safe.</span>
+        </div>
       </footer>
     </div>
   );

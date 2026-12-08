@@ -55,7 +55,7 @@ export default async function ProgrammePage({
       <Link href={`/coach/clients/${id}/programmes`} className="text-sm text-orange-800 underline">← {client.preferred_name}&apos;s programmes</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="display text-5xl text-zinc-950 sm:text-6xl">{p.title}</h1>
+          <h1 className="display text-4xl text-zinc-950 lg:text-5xl">{p.title}</h1>
           <p className="text-sm text-zinc-700">
             Version {p.version} · {env ?? "mixed environment"}
             {p.starts_on ? ` · from ${p.starts_on}` : ""}{p.ends_on ? ` · review by ${p.ends_on}` : ""}
@@ -76,7 +76,7 @@ export default async function ProgrammePage({
       {days.length === 0 ? <p className="text-sm text-zinc-700">No exercises yet.</p> : null}
       {days.map((d) => (
         <section key={d} className={card}>
-          <h2 className="display text-2xl text-zinc-950">{d}</h2>
+          <h2 className="display text-xl text-zinc-950 lg:text-2xl">{d}</h2>
           <ol className="mt-2 divide-y divide-zinc-100">
             {(items ?? []).filter((i) => i.day_label === d).map((i) => {
               const ex = exMap.get(i.exercise_id);
@@ -116,7 +116,7 @@ export default async function ProgrammePage({
       {isDraft ? (
         <section className={card}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="display text-2xl text-zinc-950">Add an exercise</h2>
+            <h2 className="display text-xl text-zinc-950 lg:text-2xl">Add an exercise</h2>
             {env ? (
               <Link href={`?${new URLSearchParams({ ...(day ? { day } : {}), ...(all === "1" ? {} : { all: "1" }) })}`} className="text-sm text-orange-800 underline">
                 {all === "1" ? "Show only exercises that fit" : "Show all exercises"}

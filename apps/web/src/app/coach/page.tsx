@@ -76,42 +76,41 @@ export default async function CoachHome() {
   ];
 
   return (
-    <div className="flex flex-col gap-10">
-      <section className="flex flex-wrap items-end justify-between gap-6">
-        <div className="min-w-0 flex-[999_1_28rem]">
+    <div className="flex flex-col gap-6 lg:gap-8">
+      <section className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-zinc-600">{dateLabel}</p>
-          <h1 className="display mt-2 text-[clamp(4.5rem,11vw,9rem)] [--split:46%]">
-            <span className="split-text table">Today</span>
-            <span className="split-text table">we train</span>
+          <h1 className="display mt-2 text-[clamp(2.75rem,6vw,4.75rem)] [--split:46%]">
+            <span className="split-text inline-block">Today we train</span>
           </h1>
         </div>
-        <p className="max-w-xs flex-[1_1_14rem] text-base leading-relaxed text-zinc-800">
+        <p className="max-w-sm text-sm leading-relaxed text-zinc-800 sm:text-base">
           {greeting}{firstName ? `, ${firstName}` : ""}. {sessions.length === 0 ? "No sessions booked today" : `${sessions.length} session${sessions.length === 1 ? "" : "s"} today`}
           {needsCount ? ` and ${needsCount} thing${needsCount === 1 ? "" : "s"} that need${needsCount === 1 ? "s" : ""} you first.` : "."}
         </p>
       </section>
 
-      <section aria-label="This week" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="This week" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map((t) => (
-          <Link key={t.label} href={t.href} className={`rounded-3xl p-5 hover:opacity-90 ${t.tone}`}>
+          <Link key={t.label} href={t.href} className={`rounded-2xl p-4 transition hover:-translate-y-0.5 hover:shadow-md ${t.tone}`}>
             <p className={`text-xs uppercase tracking-[0.08em] ${t.sub}`}>{t.label}</p>
-            <p className="display mt-2 text-6xl">{t.value}</p>
+            <p className="display mt-1 text-4xl lg:text-5xl">{t.value}</p>
             {t.hint ? <p className={`mt-1 text-xs ${t.sub}`}>{t.hint}</p> : null}
           </Link>
         ))}
       </section>
 
-      <section className="flex flex-wrap gap-8">
-        <div className="min-w-0 flex-[999_1_28rem]">
-          <div className="mb-4 flex items-baseline justify-between gap-3">
-            <h2 className="display text-4xl text-zinc-950">Today&apos;s sessions</h2>
+      <section className="grid gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="display text-xl text-zinc-950 lg:text-2xl">Today&apos;s sessions</h2>
             <Link href="/coach/calendar" className="text-sm font-semibold text-orange-800 underline">Calendar</Link>
           </div>
           {sessions.length ? (
             <ul className="flex flex-col gap-2.5">
               {sessions.map((a) => (
-                <li key={a.id} className="flex items-center gap-4 rounded-2xl border border-zinc-200 px-4 py-3.5">
-                  <span className="display w-20 shrink-0 text-3xl">{toLocal(new Date(a.starts_at)).time}</span>
+                <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-zinc-200 px-3 py-3 sm:gap-4 sm:px-4">
+                  <span className="display w-14 shrink-0 text-2xl">{toLocal(new Date(a.starts_at)).time}</span>
                   <span className="min-w-0 flex-1">
                     <Link href={`/coach/clients/${a.client_id}`} className="font-bold text-zinc-950 hover:underline">{embeddedName(a.clients)}</Link>
                     <span className="block truncate text-sm text-zinc-600">
@@ -120,7 +119,7 @@ export default async function CoachHome() {
                   </span>
                   <Link
                     href={`/coach/clients/${a.client_id}/sessions?appointment=${a.id}`}
-                    className="theme-fixed shrink-0 rounded-full bg-zinc-950 px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-800"
+                    className="theme-fixed shrink-0 rounded-full bg-zinc-950 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800"
                   >
                     Start
                   </Link>
@@ -134,8 +133,8 @@ export default async function CoachHome() {
           )}
         </div>
 
-        <div className="min-w-0 flex-[1_1_18rem]">
-          <h2 className="display mb-4 text-4xl text-zinc-950">Needs <span className="text-orange-700">you</span></h2>
+        <div className="min-w-0">
+          <h2 className="display mb-3 text-xl text-zinc-950 lg:text-2xl">Needs <span className="text-orange-700">you</span></h2>
           {needsCount ? (
             <div className="flex flex-col gap-2.5">
               {openIncidents.map((inc) => (

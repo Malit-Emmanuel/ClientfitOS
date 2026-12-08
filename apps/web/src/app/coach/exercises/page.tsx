@@ -41,7 +41,7 @@ export default async function ExercisesPage({
     return `/coach/exercises${s ? `?${s}` : ""}`;
   };
   const chip = (active: boolean) =>
-    `flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${active ? "theme-fixed border-zinc-950 bg-zinc-950 text-white" : "border-zinc-300 text-zinc-800 hover:border-zinc-950"}`;
+    `flex h-9 shrink-0 items-center rounded-full border px-3.5 text-sm font-semibold ${active ? "theme-fixed border-zinc-950 bg-zinc-950 text-white" : "border-zinc-300 text-zinc-800 hover:border-zinc-950"}`;
   const heading = isBodyPart(part) ? (sw ? BODY_PARTS[part].sw : BODY_PARTS[part].en) : sw ? "Mazoezi" : "Library";
 
   return (
@@ -51,7 +51,7 @@ export default async function ExercisesPage({
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-600">
             Exercise library · {exercises?.length ?? 0} exercises
           </p>
-          <h1 className="display mt-1 text-[clamp(4.5rem,12vw,8.5rem)] [--split:42%]"><span className="split-text inline-block">{heading}</span></h1>
+          <h1 className="display mt-1 text-[clamp(2.75rem,6vw,4.5rem)] [--split:42%]"><span className="split-text inline-block">{heading}</span></h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/coach/exercises/new" className="theme-fixed flex h-10 items-center rounded-full bg-orange-600 px-4 text-sm font-bold text-zinc-950 hover:bg-orange-500">+ Add exercise</Link>
@@ -80,11 +80,11 @@ export default async function ExercisesPage({
 
       {groupByBodyPart(exercises ?? []).map((group) => (
       <section key={group.key} className="flex flex-col gap-3">
-      <h2 className="display border-b-2 border-zinc-950 pb-1 text-3xl text-zinc-950">
+      <h2 className="display border-b-2 border-zinc-950 pb-1 text-xl text-zinc-950 lg:text-2xl">
         {group.key === "none" ? "Not grouped yet" : sw ? BODY_PARTS[group.key].sw : BODY_PARTS[group.key].en}
         <span className="ml-2 font-sans text-sm font-semibold text-orange-700">{group.items.length}</span>
       </h2>
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {group.items.map((x) => (
           <li key={x.id} className="rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="flex items-start justify-between gap-3">

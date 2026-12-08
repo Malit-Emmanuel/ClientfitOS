@@ -17,7 +17,7 @@ export default async function QuestionnairesPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Digital PAR-Q+</h1>
+      <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Digital PAR-Q+</h1>
       <Link href="/coach/settings/evidence" className="text-sm text-orange-800 underline">Evidence library for the AI →</Link>
       <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
         <p className="font-semibold">Switched off until permission is recorded</p>
@@ -28,7 +28,7 @@ export default async function QuestionnairesPage() {
         </p>
       </div>
       <section className={card}>
-        <h2 className="display text-2xl text-zinc-950">Start a new version</h2>
+        <h2 className="display text-xl text-zinc-950 lg:text-2xl">Start a new version</h2>
         <form action={createQuestionnaireDraft} className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <div>
             <label htmlFor="version_label" className={label}>Version</label>

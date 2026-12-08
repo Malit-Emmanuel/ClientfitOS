@@ -20,7 +20,7 @@ export default async function EvalRunPage({ params }: { params: Promise<{ rid: s
   return (
     <div className="flex max-w-4xl flex-col gap-5">
       <Link href="/coach/settings/evidence" className="text-sm text-orange-800 underline">← Evidence library</Link>
-      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Golden test report</h1>
+      <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Golden test report</h1>
       <section className={card}>
         <p className="text-zinc-800">
           {run.status === "running" ? `Running… ${items.length} of 50 done.` : `${s.passed ?? 0} of ${s.total ?? 0} passed`}

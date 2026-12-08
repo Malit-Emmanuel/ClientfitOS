@@ -30,9 +30,9 @@ export default async function SessionsPage({ params, searchParams }: { params: P
   return (
     <div className="flex flex-col gap-5">
       <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
-      <h1 className="display text-5xl text-zinc-950 sm:text-6xl">Sessions</h1>
+      <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Sessions</h1>
       <section className={card}>
-        <h2 className="display text-2xl text-zinc-950">Start a session</h2>
+        <h2 className="display text-xl text-zinc-950 lg:text-2xl">Start a session</h2>
         {appointment ? <p className="mt-1 text-sm text-zinc-700">This session will be linked to the booked appointment.</p> : null}
         {readiness.readyToTrain ? (
           <StartSessionForm clientId={id} programme={active ? { id: active.id, title: active.title, environment: active.environment } : null} days={days} appointmentId={appointment} />
