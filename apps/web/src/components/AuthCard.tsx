@@ -1,4 +1,6 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
+import gymPhoto from "../../public/photos/gym-preacher-curl.webp";
 import { AppLogo, Copyright } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -34,6 +36,23 @@ export function AuthCard({
           <p className="mt-6 max-w-xs text-base leading-relaxed text-zinc-800">
             Evidence-based coaching. Every client, every session, every number in one place.
           </p>
+          {/* Brand photo only: these screens show no client records. */}
+          <figure className="theme-fixed relative mt-8 aspect-[3/2] max-h-80 w-full max-w-xl overflow-hidden rounded-3xl bg-zinc-950 shadow-lg sm:aspect-[16/9]">
+            <Image
+              src={gymPhoto}
+              alt="A coach doing preacher curls on a machine in a gym"
+              fill
+              preload
+              placeholder="blur"
+              sizes="(max-width: 640px) 92vw, (max-width: 1024px) 70vw, 576px"
+              className="object-cover object-[60%_40%]"
+            />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/10 to-transparent" />
+            <figcaption className="theme-fixed absolute bottom-4 left-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.12em] text-white">
+              <span className="theme-fixed h-2 w-2 rounded-full bg-orange-600" />
+              Strength · Form · Progress
+            </figcaption>
+          </figure>
         </section>
 
         <section className="theme-fixed flex w-full max-w-md flex-[1_1_20rem] flex-col gap-5 rounded-3xl bg-zinc-950 p-6 sm:p-8 text-white">
