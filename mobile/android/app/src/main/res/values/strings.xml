@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ClientFit OS</string>
+    <string name="title_activity_main">ClientFit OS</string>
+    <string name="package_name">com.fuegogroup.clientfitos</string>
+    <string name="custom_url_scheme">com.fuegogroup.clientfitos</string>
+</resources>
