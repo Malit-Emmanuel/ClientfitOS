@@ -5,6 +5,7 @@ import { getReadiness } from "@/lib/clients";
 import { StatusBadge } from "@/components/StatusBadge";
 import { card } from "@/components/ui";
 import { StartSessionForm } from "./StartSessionForm";
+import type { ExerciseOption } from "../programmes/[pid]/AddItemForm";
 
 const TONE: Record<string, "green" | "amber" | "red" | "grey"> = { completed: "green", modified: "amber", attempted: "red", skipped: "grey", planned: "amber" };
 const LABEL: Record<string, string> = { completed: "Completed", modified: "Modified", attempted: "Stopped early", skipped: "Skipped", planned: "In progress" };
@@ -13,12 +14,21 @@ export default async function SessionsPage({ params, searchParams }: { params: P
   const { id } = await params;
   const { appointment } = await searchParams;
   const supabase = await createClient();
-  const [{ data: client }, { data: active }, { data: sessions }, readiness] = await Promise.all([
+  const [{ data: client }, { data: active }, { data: sessions }, readiness, { data: exercises }] = await Promise.all([
     supabase.from("clients").select("preferred_name").eq("id", id).maybeSingle(),
     supabase.from("programmes").select("id, title, environment").eq("client_id", id).eq("status", "active").maybeSingle(),
     supabase.from("sessions").select("id, day_label, status, started_at, completed_at, session_rpe, duration_min, pain_reported, skip_reason").eq("client_id", id).order("started_at", { ascending: false }).limit(50),
     getReadiness(id),
+    supabase.from("exercises").select("id, code, name_en, name_sw, body_part, muscles, target, equipment").eq("is_published", true).order("code"),
   ]);
+  const options: ExerciseOption[] = (exercises ?? []).map((e) => ({
+    id: e.id,
+    label: `${e.code ?? ""} ${e.name_en}`.trim(),
+    group: e.body_part ?? null,
+    search: [e.name_sw, e.target, ...(e.muscles ?? []), ...(e.equipment ?? [])].filter(Boolean).join(" "),
+    fits: true,
+    missing: [],
+  }));
   if (!client) notFound();
   let days: string[] = [];
   if (active) {
@@ -35,7 +45,7 @@ export default async function SessionsPage({ params, searchParams }: { params: P
         <h2 className="display text-xl text-zinc-950 lg:text-2xl">Start a session</h2>
         {appointment ? <p className="mt-1 text-sm text-zinc-700">This session will be linked to the booked appointment.</p> : null}
         {readiness.readyToTrain ? (
-          <StartSessionForm clientId={id} programme={active ? { id: active.id, title: active.title, environment: active.environment } : null} days={days} appointmentId={appointment} />
+          <StartSessionForm clientId={id} programme={active ? { id: active.id, title: active.title, environment: active.environment } : null} days={days} appointmentId={appointment} options={options} />
         ) : (
           <p className="mt-2 text-sm text-amber-900">Not ready to train yet: record consent and a valid PAR-Q+ clearance first.</p>
         )}

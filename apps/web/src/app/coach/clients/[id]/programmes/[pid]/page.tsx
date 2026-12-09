@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { card, secondaryButton } from "@/components/ui";
 import { archiveProgramme, createNewVersion, removeProgrammeItem } from "@/app/coach/clients/programme-actions";
 import { AddItemForm, type ExerciseOption } from "./AddItemForm";
-import { DayBuilder } from "./DayBuilder";
+import { ProgrammeDayBuilder } from "./ProgrammeDayBuilder";
 import { ActivateButton } from "./ActivateButton";
 import { PHASES, byPhaseThenPosition, groupByPhase, isPhase } from "@/lib/phases";
 
@@ -146,7 +146,7 @@ export default async function ProgrammePage({
               {!equipmentFor.has(env) ? " No equipment recorded for this place yet — only bodyweight exercises will fit." : ""}
             </p>
           ) : null}
-          <DayBuilder programmeId={p.id} options={options} defaultDay={day ?? (days.length ? "" : "Day A")} />
+          <ProgrammeDayBuilder programmeId={p.id} options={options} defaultDay={day ?? (days.length ? "" : "Day A")} />
           <details className="mt-5 border-t border-zinc-200 pt-3">
             <summary className="cursor-pointer text-sm font-semibold text-orange-800">Add to an existing day instead (one part at a time)</summary>
             <AddItemForm programmeId={p.id} options={options} defaultDay={day ?? days[days.length - 1] ?? "Day A"} defaultPhase={isPhase(phase) ? phase : "main"} />

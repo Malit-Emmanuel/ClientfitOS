@@ -18,7 +18,7 @@ const STATUS_STYLE: Record<SetStatus, string> = {
   skipped: "border-zinc-300 bg-zinc-100 opacity-70",
 };
 
-export function SessionLogger({ clientId, session, initialSets, exercises }: { clientId: string; session: SessionState; initialSets: SetInput[]; exercises: ExerciseOpt[] }) {
+export function SessionLogger({ clientId, session, initialSets, exercises, bodyParts = [] }: { clientId: string; session: SessionState; initialSets: SetInput[]; exercises: ExerciseOpt[]; bodyParts?: string[] }) {
   const router = useRouter();
   const [sets, setSets] = useState<SetInput[]>(initialSets);
   const [meta, setMeta] = useState(session);
@@ -29,6 +29,12 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
   const [swapping, setSwapping] = useState<string | null>(null);
   const [showStop, setShowStop] = useState(false);
   const exMap = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
+  // Isolation: a workout built for today's body parts only offers those (plus warm-up, full body and core).
+  const pickable = useMemo(() => {
+    if (bodyParts.length === 0) return exercises;
+    const allowed = new Set([...bodyParts, "warm_up", "full_body", "core"]);
+    return exercises.filter((e) => e.group !== null && allowed.has(e.group));
+  }, [exercises, bodyParts]);
   const order = [...new Set(sets.map((s) => s.exerciseId))];
   const phaseFor = (exId: string) => phaseOf(sets.find((s) => s.exerciseId === exId)?.phase);
   const phaseGroups = PHASE_KEYS.map((ph) => ({ phase: ph, ids: order.filter((exId) => phaseFor(exId) === ph) })).filter((g) => g.ids.length > 0);
@@ -130,7 +136,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
                   label="Swap to"
                   value=""
                   onChange={(to) => { substitute(exId, to); setSwapping(null); }}
-                  options={exercises.filter((e) => e.id !== exId)}
+                  options={pickable.filter((e) => e.id !== exId)}
                 />
               </div>
             ) : null}
@@ -138,7 +144,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
               {rows.map(({ s, i }) => (
                 <div key={s.id ?? `new-${i}`} className={`grid grid-cols-[2.5rem_1fr_1fr_1fr] items-center gap-2 rounded-lg border p-2 sm:grid-cols-[3rem_1fr_1fr_1fr_auto] ${STATUS_STYLE[s.status]}`}>
                   <span className="text-sm font-semibold">#{s.setNumber}</span>
-                  <input aria-label="Reps done" inputMode="numeric" placeholder={s.plannedReps ? `${s.plannedReps} reps` : "reps"} value={s.reps ?? ""} onChange={(e) => update(i, { reps: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
+                  <input aria-label="Reps done" inputMode="numeric" placeholder={s.plannedReps ? (/^\d+$/.test(s.plannedReps) ? `${s.plannedReps} reps` : s.plannedReps) : "reps"} value={s.reps ?? ""} onChange={(e) => update(i, { reps: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
                   <input aria-label="Load in kg" inputMode="decimal" placeholder={s.plannedLoadKg !== null ? `${s.plannedLoadKg} kg` : "kg"} value={s.loadKg ?? ""} onChange={(e) => update(i, { loadKg: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
                   <input aria-label="RPE" inputMode="decimal" placeholder="RPE" value={s.rpe ?? ""} onChange={(e) => update(i, { rpe: numOrNull(e.target.value) })} className="w-full rounded border border-zinc-300 px-2 py-2 text-base" />
                   <div className="col-span-4 flex gap-2 sm:col-span-1">
@@ -157,7 +163,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
       ))}
 
       <div className="flex flex-col gap-2">
-        <ExercisePicker compact label="Add another exercise" value={addEx} onChange={setAddEx} options={exercises} />
+        <ExercisePicker compact label="Add another exercise" value={addEx} onChange={setAddEx} options={pickable} />
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor="add_phase" className="text-sm text-zinc-800">to</label>
           <select id="add_phase" value={addPhase} onChange={(e) => setAddPhase(e.target.value as Phase)} className="rounded-lg border border-zinc-300 bg-white px-2 py-2 text-sm text-zinc-900">

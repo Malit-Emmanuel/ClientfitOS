@@ -4,7 +4,9 @@ import { requireCoach } from "@/lib/auth";
 import { getReadiness } from "@/lib/clients";
 import { sessionOutcome, type SetStatus } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
-import { byPhaseThenPosition, phaseOf } from "@/lib/phases";
+import { byPhaseThenPosition, isPhase, phaseOf } from "@/lib/phases";
+import { BODY_PART_KEYS, type BodyPart } from "@/lib/exercise-groups";
+import type { DayItemInput } from "./programme-actions";
 
 export type FormState = { error?: string } | undefined;
 const text = (v: FormDataEntryValue | null, max = 500) => {
@@ -71,6 +73,89 @@ export async function startSession(_prev: FormState, form: FormData): Promise<Fo
     if (rows.length) await supabase.from("set_logs").insert(rows);
   }
   redirect(`/coach/clients/${clientId}/sessions/${id}`);
+}
+
+const okNum = (v: number | null, lo: number, hi: number, whole = false) => v === null || (Number.isFinite(v) && v >= lo && v <= hi && (!whole || Number.isInteger(v)));
+
+/** What the plan says for one exercise: reps, or a distance or time for runs and holds. */
+function plannedText(it: DayItemInput): string | null {
+  if (it.reps?.trim()) return it.reps.trim().slice(0, 20);
+  if (it.distanceM) return it.distanceM >= 1000 ? `${+(it.distanceM / 1000).toFixed(2)} km` : `${it.distanceM} m`;
+  if (it.durationMin) return `${it.durationMin} min`;
+  return null;
+}
+
+/**
+ * Starts a session from a workout built on the spot: the body parts ticked for today
+ * and the exercises ticked for each part of the day. Only these are logged.
+ */
+export async function startBuiltSession(input: {
+  clientId: string;
+  dayLabel: string;
+  presence: string;
+  environment: string;
+  appointmentId?: string;
+  bodyParts: BodyPart[];
+  items: DayItemInput[];
+}): Promise<FormState> {
+  await requireCoach();
+  const readiness = await getReadiness(input.clientId);
+  if (!readiness.readyToTrain) return { error: "The client isn't ready to train yet: record consent and a valid PAR-Q+ clearance first." };
+  const dayLabel = input.dayLabel.trim().slice(0, 40);
+  if (!dayLabel) return { error: "Name today's workout first." };
+  const bodyParts = [...new Set(input.bodyParts)].filter((b) => (BODY_PART_KEYS as readonly string[]).includes(b));
+  if (bodyParts.length === 0) return { error: "Tick at least one body part for today." };
+  const items = input.items.slice(0, 60);
+  if (items.length === 0) return { error: "Tick at least one exercise." };
+  for (const it of items) {
+    if (!isPhase(it.phase)) return { error: "Unknown part of the day." };
+    if (it.superset !== null && !/^[A-E]$/.test(it.superset)) return { error: "Supersets use the letters A to E." };
+    if (!okNum(it.sets, 1, 20, true) || !okNum(it.durationMin, 0, 300) || !okNum(it.distanceM, 1, 100000, true) || !okNum(it.loadKg, 0, 500) || !okNum(it.restS, 0, 900, true)) {
+      return { error: "Check the numbers: sets 1–20, minutes up to 300, rest 0–900 s, load up to 500 kg." };
+    }
+  }
+
+  const supabase = await createClient();
+  const { data: found } = await supabase.from("exercises").select("id").in("id", [...new Set(items.map((i) => i.exerciseId))]);
+  if ((found ?? []).length !== new Set(items.map((i) => i.exerciseId)).size) return { error: "One of the exercises could not be found. Reload the page and try again." };
+
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("sessions").insert({
+    id,
+    client_id: input.clientId,
+    programme_id: null,
+    day_label: dayLabel,
+    body_parts: bodyParts,
+    scheduled_at: now,
+    started_at: now,
+    status: "planned",
+    coach_presence: ["in_person", "remote", "client_led"].includes(input.presence) ? input.presence : "in_person",
+    environment: ["gym", "home", "outdoor"].includes(input.environment) ? input.environment : null,
+  });
+  if (error) return { error: "The session could not be started." };
+
+  const rows = items.flatMap((it) =>
+    Array.from({ length: Math.max(1, it.sets ?? 1) }, (_, i) => ({
+      session_id: id,
+      exercise_id: it.exerciseId,
+      set_number: i + 1,
+      planned_reps: plannedText(it),
+      planned_load_kg: it.loadKg,
+      phase: it.phase,
+      superset: it.superset,
+      status: "planned" as const,
+    })),
+  );
+  const { error: setsError } = await supabase.from("set_logs").insert(rows);
+  if (setsError) {
+    await supabase.from("sessions").delete().eq("id", id);
+    return { error: "Today's exercises could not be saved. Please try again." };
+  }
+  if (input.appointmentId) {
+    await supabase.from("appointments").update({ session_id: id, status: "completed" }).eq("id", input.appointmentId).eq("client_id", input.clientId);
+  }
+  redirect(`/coach/clients/${input.clientId}/sessions/${id}`);
 }
 
 export interface SetInput {
