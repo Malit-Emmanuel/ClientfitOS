@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SetStatus } from "@/lib/sessions";
 import { saveSession, skipSession, stopForRedFlag, type SetInput } from "@/app/coach/clients/session-actions";
 import { field, label, primaryButton, secondaryButton } from "@/components/ui";
@@ -61,7 +61,86 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
   const substitute = (fromId: string, toId: string) =>
     setSets((all) => all.map((s) => (s.exerciseId === fromId && s.status === "planned" ? { ...s, exerciseId: toId, substitutedFrom: s.substitutedFrom ?? fromId } : s)));
 
+  // --- Keep going with the screen off: keep it awake where allowed, and save as you go. ---
+  const live = !!startedAt;
+  const latest = useRef({ sets, meta });
+  useEffect(() => {
+    latest.current = { sets, meta };
+  }, [sets, meta]);
+  const inflight = useRef<Promise<unknown> | null>(null);
+  const dirty = useRef(false);
+  const [autoNote, setAutoNote] = useState<string | null>(null);
+  const [awake, setAwake] = useState<boolean | null>(null);
+
+  const autosave = useCallback(async () => {
+    if (!live || !dirty.current || inflight.current) return;
+    dirty.current = false;
+    const { sets: s, meta: m } = latest.current;
+    const p = saveSession({ sessionId: m.id, finish: false, readiness: m.readiness, sessionRpe: m.sessionRpe, durationMin: m.durationMin, painReported: m.painReported, coachNotes: m.coachNotes, clientFeedback: m.clientFeedback, sets: s });
+    inflight.current = p;
+    try {
+      const r = await p;
+      if (r.error) {
+        dirty.current = true;
+        setAutoNote(r.error);
+        if (/ended|finished/.test(r.error)) router.refresh();
+      } else setAutoNote(`Saved automatically at ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`);
+    } catch {
+      dirty.current = true;
+      setAutoNote("Not saved yet: no connection. It will try again.");
+    } finally {
+      inflight.current = null;
+    }
+  }, [live, router]);
+
+  // Save a few seconds after each change.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    dirty.current = true;
+    const t = setTimeout(autosave, 3000);
+    return () => clearTimeout(t);
+  }, [sets, meta, autosave]);
+
+  // Screen wake lock, renewed when the page comes back; save at once when the page is hidden.
+  useEffect(() => {
+    if (!live) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } };
+    const getLock = async () => {
+      if (!nav.wakeLock || document.visibilityState !== "visible") return setAwake(nav.wakeLock ? null : false);
+      try {
+        lock = await nav.wakeLock.request("screen");
+        setAwake(true);
+      } catch {
+        setAwake(false);
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        getLock();
+        router.refresh();
+      } else autosave();
+    };
+    const onOnline = () => autosave();
+    getLock();
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("pagehide", autosave);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("pagehide", autosave);
+      lock?.release().catch(() => {});
+    };
+  }, [live, autosave, router]);
+
   async function save(finish: boolean, skipRest = false) {
+    if (inflight.current) await inflight.current.catch(() => {});
+    dirty.current = false;
     const toSave = skipRest ? sets.map((s) => (s.status === "planned" ? { ...s, status: "skipped" as const } : s)) : sets;
     if (skipRest) setSets(toSave);
     setConfirmEnd(false);
@@ -78,8 +157,10 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
       if (skipRest) router.refresh();
       return;
     }
-    if (finish) router.refresh();
-    else {
+    if (finish) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      router.refresh();
+    } else {
       setSaved("Saved.");
       router.refresh();
     }
@@ -87,6 +168,12 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
 
   return (
     <div className="flex flex-col gap-4">
+      {live ? (
+        <p className="-mb-2 text-xs text-zinc-600">
+          {awake ? "Screen stays on during the session. " : "The countdown keeps running if the screen goes off. "}
+          {autoNote ?? "Changes save automatically."}
+        </p>
+      ) : null}
       {startedAt ? <SessionTimer sessionId={meta.id} startedAt={startedAt} initialExtraMin={extraMin} busy={busy} onTimeUp={() => save(true, true)} onFinish={() => (unmarked ? setConfirmEnd(true) : save(true))} /> : null}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>

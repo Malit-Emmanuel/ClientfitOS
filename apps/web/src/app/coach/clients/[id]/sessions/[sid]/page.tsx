@@ -7,6 +7,7 @@ import { card, primaryButton } from "@/components/ui";
 import { beginScheduledSession, skipSession } from "@/app/coach/clients/session-actions";
 import { PHASES, groupByPhase } from "@/lib/phases";
 import { SessionLogger } from "./SessionLogger";
+import { sessionInsights, type InsightSession } from "@/lib/session-insights";
 
 export default async function SessionPage({ params, searchParams }: { params: Promise<{ id: string; sid: string }>; searchParams: Promise<{ blocked?: string }> }) {
   const { id, sid } = await params;
@@ -24,6 +25,48 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
   const exName = new Map((exercises ?? []).map((e) => [e.id, e.name_en]));
 
   if (session.completed_at) {
+    // Insights: compare with the client's other finished sessions from the last 12 weeks.
+    const since = new Date(new Date(session.started_at ?? session.completed_at).getTime() - 84 * 86_400_000).toISOString();
+    const { data: past } = await supabase
+      .from("sessions")
+      .select("id, day_label, started_at, session_rpe, duration_min, set_logs(exercise_id, status, reps, load_kg)")
+      .eq("client_id", id)
+      .neq("id", session.id)
+      .not("completed_at", "is", null)
+      .not("started_at", "is", null)
+      .lt("started_at", session.started_at ?? session.completed_at)
+      .gte("started_at", since);
+    type Row = { exercise_id: string; status: string; reps: number | null; load_kg: number | string | null };
+    const toInsight = (x: { id: string; day_label: string | null; started_at: string; session_rpe: number | string | null; duration_min: number | null }, rows: Row[]): InsightSession => ({
+      id: x.id,
+      at: new Date(x.started_at),
+      dayLabel: x.day_label,
+      sessionRpe: x.session_rpe === null ? null : Number(x.session_rpe),
+      durationMin: x.duration_min,
+      sets: rows.map((r) => ({ exerciseId: r.exercise_id, status: r.status, reps: r.reps, loadKg: r.load_kg === null ? null : Number(r.load_kg) })),
+    });
+    const insights = sessionInsights(
+      toInsight({ ...session, started_at: session.started_at ?? session.completed_at }, (sets ?? []) as Row[]),
+      (past ?? []).map((x) => toInsight(x, (x.set_logs as Row[] | null) ?? [])),
+      (exId) => exName.get(exId) ?? "Exercise",
+    );
+    const TONE_STYLE = { good: "border-emerald-600 bg-emerald-50", info: "border-zinc-300 bg-white", watch: "border-amber-500 bg-amber-50" } as const;
+    const insightBlock = (
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h2 className="display text-2xl text-zinc-950">How it went</h2>
+          <Link href={`/coach/clients/${id}/progress`} className="text-sm font-semibold text-orange-800 underline">See all progress →</Link>
+        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {insights.map((i, n) => (
+            <li key={n} className={`rounded-xl border-2 p-3 ${TONE_STYLE[i.tone]}`}>
+              <p className="text-sm font-bold text-zinc-950">{i.title}</p>
+              <p className="mt-0.5 text-sm text-zinc-800">{i.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
     const sum = sessionSummary(
       (sets ?? []).map((s) => ({ status: s.status as SetStatus, reps: s.reps, loadKg: s.load_kg === null ? null : Number(s.load_kg) })),
       session.session_rpe === null ? null : Number(session.session_rpe),
@@ -38,6 +81,8 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
           <h1 className="display text-4xl text-zinc-950 lg:text-5xl">{session.day_label ?? "Free session"}</h1>
           <StatusBadge tone={session.status === "completed" ? "green" : session.status === "attempted" ? "red" : session.status === "skipped" ? "grey" : "amber"}>{session.status === "attempted" ? "stopped early" : session.status}</StatusBadge>
         </div>
+        <p className="theme-fixed rounded-xl bg-zinc-950 px-4 py-3 text-sm font-semibold text-white">Saved to {client.preferred_name}&apos;s record. Progress charts and reports now include this session.</p>
+        {insightBlock}
         <div className={`${card} grid grid-cols-2 gap-3 text-sm sm:grid-cols-4`}>
           <div><p className="text-zinc-600">Sets done</p><p className="text-xl font-bold">{sum.setsDone}/{sum.setsPlanned}</p></div>
           <div><p className="text-zinc-600">Volume load</p><p className="text-xl font-bold">{sum.volumeKg} kg</p></div>
