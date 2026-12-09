@@ -182,6 +182,22 @@ export async function beginScheduledSession(form: FormData) {
   redirect(`/coach/clients/${session.client_id}/sessions/${session.id}`);
 }
 
+/** At the 2-hour mark the coach can add up to 30 minutes, once. */
+export async function extendSession(sessionId: string, minutes: number): Promise<{ error?: string; extraMin?: number }> {
+  await requireCoach();
+  if (!Number.isInteger(minutes) || minutes < 5 || minutes > 30) return { error: "Extra time is 5 to 30 minutes." };
+  const supabase = await createClient();
+  const { data: session } = await supabase.from("sessions").select("id, started_at, completed_at, extra_min").eq("id", sessionId).maybeSingle();
+  if (!session?.started_at) return { error: "Session not found." };
+  if (session.completed_at) return { error: "This session has already ended." };
+  if (session.extra_min > 0) return { error: "Extra time was already added." };
+  const elapsedMin = (Date.now() - new Date(session.started_at).getTime()) / 60_000;
+  if (elapsedMin < 115 || elapsedMin > 123) return { error: "Extra time can only be added at the 2-hour mark." };
+  const { error } = await supabase.from("sessions").update({ extra_min: minutes }).eq("id", session.id).eq("extra_min", 0).is("completed_at", null);
+  if (error) return { error: "Extra time could not be added." };
+  return { extraMin: minutes };
+}
+
 export interface SetInput {
   id?: string;
   exerciseId: string;
@@ -222,7 +238,7 @@ export async function saveSession(input: SessionInput): Promise<{ error?: string
   await supabase.rpc("end_overdue_sessions");
   const { data: session } = await supabase.from("sessions").select("id, client_id, started_at, completed_at, ended_automatically").eq("id", input.sessionId).maybeSingle();
   if (!session) return { error: "Session not found." };
-  if (session.ended_automatically) return { error: "This session ended by itself 2 hours after it started. Reload the page to see it." };
+  if (session.ended_automatically) return { error: "This session ended by itself when its time ran out. Reload the page to see it." };
   if (session.completed_at) return { error: "This session is already finished." };
   if (!session.started_at) return { error: "Start the session first." };
   if (!inRange(input.readiness, 1, 5) || !inRange(input.sessionRpe, 1, 10) || !inRange(input.durationMin, 1, 600)) {

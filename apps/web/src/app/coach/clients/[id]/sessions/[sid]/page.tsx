@@ -76,7 +76,7 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
         <h1 className="display text-4xl text-zinc-950 lg:text-5xl">{session.day_label ?? "Session"} — {client.preferred_name}</h1>
         <section className={`${card} flex flex-col gap-3`}>
           <p className="text-sm font-bold uppercase tracking-wide text-orange-800">Scheduled · {when(session.scheduled_at)}</p>
-          <p className="text-sm text-zinc-800">When you begin, the session runs until you press End session, or ends by itself after 2 hours.</p>
+          <p className="text-sm text-zinc-800">When you begin, a 2-hour countdown starts. At 2 hours you are asked whether to stop or add up to 30 minutes.</p>
           {blocked ? <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950">The client isn&apos;t ready to train: record consent and a valid PAR-Q+ clearance first.</p> : null}
           <form action={beginScheduledSession}>
             <input type="hidden" name="session_id" value={session.id} />
@@ -109,7 +109,8 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
       <h1 className="display text-4xl text-zinc-950 lg:text-5xl">{session.day_label ?? "Free session"} — {client.preferred_name}</h1>
       <SessionLogger
         clientId={id}
-        endsAt={new Date(new Date(session.started_at).getTime() + 2 * 3600_000).toISOString()}
+        startedAt={session.started_at}
+        extraMin={session.extra_min ?? 0}
         session={{ id: session.id, readiness: session.readiness, sessionRpe: session.session_rpe === null ? null : Number(session.session_rpe), durationMin: session.duration_min, painReported: session.pain_reported, coachNotes: session.coach_notes, clientFeedback: session.client_feedback }}
         initialSets={(sets ?? []).map((s) => ({
           id: s.id,

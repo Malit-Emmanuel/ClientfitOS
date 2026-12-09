@@ -270,7 +270,7 @@ export function DayBuilder({
                   <input id="schedule_at" type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} className={field} />
                 </div>
               ) : null}
-              <p className="text-xs text-zinc-700">The session ends when you press End session, or by itself 2 hours after it starts.</p>
+              <p className="text-xs text-zinc-700">A 2-hour countdown starts when the workout starts. At 2 hours you are asked whether to stop or add up to 30 minutes.</p>
             </fieldset>
           ) : null}
           <p className="text-sm text-zinc-800">

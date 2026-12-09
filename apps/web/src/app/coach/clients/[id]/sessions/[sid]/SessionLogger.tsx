@@ -6,6 +6,7 @@ import { saveSession, skipSession, stopForRedFlag, type SetInput } from "@/app/c
 import { field, label, primaryButton, secondaryButton } from "@/components/ui";
 import { ExercisePicker } from "@/components/ExercisePicker";
 import { PHASES, PHASE_KEYS, phaseOf, type Phase } from "@/lib/phases";
+import { SessionTimer } from "./SessionTimer";
 
 interface ExerciseOpt { id: string; label: string; group: string | null; search: string; cue: string | null; safety: string | null }
 interface SessionState { id: string; readiness: number | null; sessionRpe: number | null; durationMin: number | null; painReported: boolean; coachNotes: string | null; clientFeedback: string | null }
@@ -18,7 +19,7 @@ const STATUS_STYLE: Record<SetStatus, string> = {
   skipped: "border-zinc-300 bg-zinc-100 opacity-70",
 };
 
-export function SessionLogger({ clientId, session, initialSets, exercises, bodyParts = [], endsAt }: { endsAt?: string; clientId: string; session: SessionState; initialSets: SetInput[]; exercises: ExerciseOpt[]; bodyParts?: string[] }) {
+export function SessionLogger({ clientId, session, initialSets, exercises, bodyParts = [], startedAt, extraMin = 0 }: { startedAt?: string; extraMin?: number; clientId: string; session: SessionState; initialSets: SetInput[]; exercises: ExerciseOpt[]; bodyParts?: string[] }) {
   const router = useRouter();
   const [sets, setSets] = useState<SetInput[]>(initialSets);
   const [meta, setMeta] = useState(session);
@@ -67,10 +68,14 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
     setBusy(true);
     setError(null);
     setSaved(null);
-    const result = await saveSession({ sessionId: meta.id, finish, readiness: meta.readiness, sessionRpe: meta.sessionRpe, durationMin: meta.durationMin, painReported: meta.painReported, coachNotes: meta.coachNotes, clientFeedback: meta.clientFeedback, sets: toSave });
+    // Duration defaults to the time since the session started.
+    const elapsed = startedAt ? Math.round((Date.now() - new Date(startedAt).getTime()) / 60_000) : null;
+    const durationMin = meta.durationMin ?? (finish && elapsed ? Math.min(600, Math.max(1, elapsed)) : null);
+    const result = await saveSession({ sessionId: meta.id, finish, readiness: meta.readiness, sessionRpe: meta.sessionRpe, durationMin, painReported: meta.painReported, coachNotes: meta.coachNotes, clientFeedback: meta.clientFeedback, sets: toSave });
     setBusy(false);
     if (result.error) {
       setError(result.error);
+      if (skipRest) router.refresh();
       return;
     }
     if (finish) router.refresh();
@@ -82,6 +87,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
 
   return (
     <div className="flex flex-col gap-4">
+      {startedAt ? <SessionTimer sessionId={meta.id} startedAt={startedAt} initialExtraMin={extraMin} busy={busy} onTimeUp={() => save(true, true)} /> : null}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
           <label htmlFor="readiness" className={label}>Readiness (1–5)</label>
@@ -204,7 +210,6 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
       <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-zinc-200 bg-white py-3">
         <button type="button" disabled={busy} onClick={() => save(false)} className={secondaryButton}>Save progress</button>
         <button type="button" disabled={busy} onClick={() => (unmarked ? setConfirmEnd(true) : save(true))} className={primaryButton}>End session</button>
-        {endsAt ? <p className="w-full text-xs text-zinc-600">Ends by itself at {new Date(endsAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} (2 hours after starting).</p> : null}
       </div>
       {confirmEnd ? (
         <div role="alertdialog" aria-label="End session" className="flex flex-col gap-2 rounded-xl border-2 border-orange-600 p-3">
