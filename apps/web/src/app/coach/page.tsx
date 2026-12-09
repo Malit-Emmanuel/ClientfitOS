@@ -35,8 +35,8 @@ export default async function CoachHome() {
       .lt("starts_at", fromLocal(addDays(monday, 7), "00:00").toISOString()),
     supabase
       .from("appointments")
-      .select("id, client_id, starts_at, environment, location_note, notes, clients(preferred_name)")
-      .eq("status", "confirmed")
+      .select("id, client_id, starts_at, environment, location_note, notes, session_id, clients(preferred_name)")
+      .in("status", ["confirmed", "completed"])
       .gte("starts_at", fromLocal(today, "00:00").toISOString())
       .lt("starts_at", fromLocal(addDays(today, 1), "00:00").toISOString())
       .order("starts_at"),
@@ -67,6 +67,10 @@ export default async function CoachHome() {
 
   const embeddedName = (c: unknown) => (Array.isArray(c) ? c[0]?.preferred_name : (c as { preferred_name?: string } | null)?.preferred_name) ?? "Client";
   const sessions = todays ?? [];
+  // Which of today's booked sessions are already running or done.
+  const linkedIds = sessions.map((a) => a.session_id).filter((x): x is string => !!x);
+  const { data: linked } = linkedIds.length ? await supabase.from("sessions").select("id, completed_at, status").in("id", linkedIds) : { data: [] };
+  const sessionState = new Map((linked ?? []).map((x) => [x.id, x.completed_at ? (x.status === "skipped" ? "skipped" : "done") : "running"]));
   const openIncidents = incidents ?? [];
   // Privacy requests overdue or due within 3 days.
   const privacyDue = (privacyRequests ?? [])
@@ -145,12 +149,23 @@ export default async function CoachHome() {
                       {[a.environment ? ENV_LABELS[a.environment] : null, a.location_note, a.notes].filter(Boolean).join(" · ") || "Session"}
                     </span>
                   </span>
-                  <Link
-                    href={`/coach/clients/${a.client_id}/sessions?appointment=${a.id}`}
-                    className="theme-fixed shrink-0 rounded-full bg-zinc-950 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800"
-                  >
-                    Start
-                  </Link>
+                  {a.session_id && sessionState.get(a.session_id) === "done" ? (
+                    <Link href={`/coach/clients/${a.client_id}/sessions/${a.session_id}`} className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-emerald-800">
+                      <span aria-hidden className="theme-fixed flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-[11px] text-white">✓</span>
+                      Done
+                    </Link>
+                  ) : a.session_id ? (
+                    <Link href={`/coach/clients/${a.client_id}/sessions/${a.session_id}`} className="shrink-0 text-sm font-semibold text-orange-800">
+                      {sessionState.get(a.session_id) === "skipped" ? "Skipped" : "In progress"}
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`/coach/clients/${a.client_id}/sessions?appointment=${a.id}`}
+                      className="theme-fixed shrink-0 rounded-full bg-zinc-950 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800"
+                    >
+                      Start
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

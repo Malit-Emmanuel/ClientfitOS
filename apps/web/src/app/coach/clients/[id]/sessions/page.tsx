@@ -5,6 +5,8 @@ import { getReadiness } from "@/lib/clients";
 import { StatusBadge } from "@/components/StatusBadge";
 import { card } from "@/components/ui";
 import { StartSessionForm } from "./StartSessionForm";
+import { TodayWorkout } from "@/components/TodayWorkout";
+import { toLocal } from "@/lib/calendar";
 import type { ExerciseOption } from "../programmes/[pid]/AddItemForm";
 
 const TONE: Record<string, "green" | "amber" | "red" | "grey"> = { completed: "green", modified: "amber", attempted: "red", skipped: "grey", planned: "amber" };
@@ -18,7 +20,7 @@ export default async function SessionsPage({ params, searchParams }: { params: P
   const [{ data: client }, { data: active }, { data: sessions }, readiness, { data: exercises }] = await Promise.all([
     supabase.from("clients").select("preferred_name").eq("id", id).maybeSingle(),
     supabase.from("programmes").select("id, title, environment").eq("client_id", id).eq("status", "active").maybeSingle(),
-    supabase.from("sessions").select("id, day_label, status, scheduled_at, started_at, completed_at, session_rpe, duration_min, pain_reported, skip_reason, ended_automatically").eq("client_id", id).order("scheduled_at", { ascending: false }).limit(50),
+    supabase.from("sessions").select("id, day_label, status, scheduled_at, started_at, completed_at, session_rpe, duration_min, pain_reported, skip_reason, ended_automatically, set_logs(status)").eq("client_id", id).order("scheduled_at", { ascending: false }).limit(50),
     getReadiness(id),
     supabase.from("exercises").select("id, code, name_en, name_sw, body_part, muscles, target, equipment").eq("is_published", true).order("code"),
   ]);
@@ -38,20 +40,35 @@ export default async function SessionsPage({ params, searchParams }: { params: P
   }
   const date = (s: string) => new Date(s).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+  const todayDate = toLocal(new Date()).date;
+  const todays = (sessions ?? []).filter((s) => s.status !== "skipped" && toLocal(new Date(s.started_at ?? s.scheduled_at)).date === todayDate);
+  const startBody = readiness.readyToTrain ? (
+    <StartSessionForm clientId={id} programme={active ? { id: active.id, title: active.title, environment: active.environment } : null} days={days} appointmentId={appointment} options={options} />
+  ) : (
+    <p className="mt-2 text-sm text-amber-900">Not ready to train yet: record consent and a valid PAR-Q+ clearance first.</p>
+  );
+
   return (
     <div className="flex flex-col gap-5">
       <Link href={`/coach/clients/${id}`} className="text-sm text-orange-800 underline">← {client.preferred_name}</Link>
       <h1 className="display text-4xl text-zinc-950 lg:text-5xl">Sessions</h1>
       {scheduled ? <p role="status" className="rounded-xl border-2 border-orange-600 px-3 py-2 text-sm text-zinc-900">Workout scheduled. It&apos;s in the list below; open it and press Start working out now when the client arrives.</p> : null}
-      <section className={card}>
-        <h2 className="display text-xl text-zinc-950 lg:text-2xl">Start a session</h2>
-        {appointment ? <p className="mt-1 text-sm text-zinc-700">This session will be linked to the booked appointment.</p> : null}
-        {readiness.readyToTrain ? (
-          <StartSessionForm clientId={id} programme={active ? { id: active.id, title: active.title, environment: active.environment } : null} days={days} appointmentId={appointment} options={options} />
-        ) : (
-          <p className="mt-2 text-sm text-amber-900">Not ready to train yet: record consent and a valid PAR-Q+ clearance first.</p>
-        )}
-      </section>
+      {todays.length ? <TodayWorkout clientId={id} sessions={todays} hideStart /> : null}
+      {todays.length && !appointment ? (
+        <details className={`${card} group`}>
+          <summary className="cursor-pointer list-none text-sm font-semibold text-zinc-900">
+            <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-zinc-400 text-xs group-open:rotate-45">+</span>
+            Add another workout today
+          </summary>
+          <div className="mt-2">{startBody}</div>
+        </details>
+      ) : (
+        <section className={card}>
+          <h2 className="display text-xl text-zinc-950 lg:text-2xl">Start a session</h2>
+          {appointment ? <p className="mt-1 text-sm text-zinc-700">This session will be linked to the booked appointment.</p> : null}
+          {startBody}
+        </section>
+      )}
       {sessions?.length ? (
         <ul className={`${card} divide-y divide-zinc-100 p-0`}>
           {sessions.map((s) => (

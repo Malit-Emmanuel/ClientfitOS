@@ -9,6 +9,8 @@ import { withdrawConsent } from "../actions";
 import { closeIncident, setGoalStatus } from "@/app/coach/clients/records-actions";
 import { ENV_LABELS, GOAL_LABELS } from "@/lib/labels";
 import { formatValue } from "@/lib/measures";
+import { addDays, fromLocal, toLocal } from "@/lib/calendar";
+import { TodayWorkout } from "@/components/TodayWorkout";
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,7 +19,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const { data: client } = await supabase.from("clients").select("*").eq("id", id).maybeSingle();
   if (!client) notFound();
 
-  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }, { data: programmes }, { data: incidents }, { data: lastCheckIn }, { data: nutrition }, { data: upcoming }, { count: recentSessions }] = await Promise.all([
+  const [readiness, { data: consents }, { data: screenings }, { data: goals }, { data: environments }, { data: latestMeasures }, { data: types }, { data: programmes }, { data: incidents }, { data: lastCheckIn }, { data: nutrition }, { data: upcoming }, { count: recentSessions }, { data: todaySessions }] = await Promise.all([
     getReadiness(id),
     supabase.from("consent_records").select("id, purpose, notice_version, language, method, granted_at, withdrawn_at, evidence_path").eq("client_id", id).order("granted_at", { ascending: false }),
     supabase.from("screenings").select("id, instrument_version, outcome, restrictions, screened_at, valid_until, outcome_overridden, override_reason, form_path").eq("client_id", id).order("screened_at", { ascending: false }),
@@ -31,6 +33,13 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     supabase.from("nutrition_profiles").select("disclosure_level, is_paused").eq("client_id", id).maybeSingle(),
     supabase.from("appointments").select("id, starts_at, location_note").eq("client_id", id).eq("status", "confirmed").gte("starts_at", new Date().toISOString()).order("starts_at").limit(5),
     supabase.from("sessions").select("id", { count: "exact", head: true }).eq("client_id", id).in("status", ["completed", "modified"]).gte("started_at", fourWeeksAgo),
+    supabase
+      .from("sessions")
+      .select("id, day_label, status, scheduled_at, started_at, completed_at, set_logs(status)")
+      .eq("client_id", id)
+      .gte("scheduled_at", fromLocal(toLocal(new Date()).date, "00:00").toISOString())
+      .lt("scheduled_at", fromLocal(addDays(toLocal(new Date()).date, 1), "00:00").toISOString())
+      .order("scheduled_at"),
   ]);
   const typeName = new Map((types ?? []).map((t) => [t.code, t.name_en]));
   const latestByType = new Map<string, NonNullable<typeof latestMeasures>[number]>();
@@ -97,12 +106,10 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               : "Not booked"}
           </p>
         </div>
-        <Link
-          href={`/coach/clients/${id}/sessions`}
-          className="theme-fixed col-span-2 flex min-h-14 items-center justify-center rounded-2xl text-center bg-orange-600 font-bold uppercase tracking-[0.06em] text-zinc-950 hover:bg-orange-500"
-        >
-          Start today&apos;s session
-        </Link>
+        <div className="col-span-2">
+          <p className="mb-1.5 text-xs uppercase tracking-[0.06em] text-zinc-600">Today</p>
+          <TodayWorkout clientId={id} sessions={todaySessions ?? []} />
+        </div>
       </section>
 
       <nav aria-label="Client sections" className="grid grid-cols-4 gap-2 sm:grid-cols-7 sm:gap-3">
