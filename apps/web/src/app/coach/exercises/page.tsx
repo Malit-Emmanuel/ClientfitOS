@@ -51,7 +51,7 @@ export default async function ExercisesPage({
     return `/coach/exercises${s ? `?${s}` : ""}`;
   };
   const chip = (active: boolean) =>
-    `flex h-9 shrink-0 items-center rounded-full border px-3.5 text-sm font-semibold ${active ? "theme-fixed border-zinc-950 bg-zinc-950 text-white" : "border-zinc-300 text-zinc-800 hover:border-zinc-950"}`;
+    `flex h-9 shrink-0 items-center rounded-full border px-3.5 text-sm font-semibold ${active ? "theme-fixed border-zinc-950 bg-zinc-950 text-white outline-2 outline-orange-600" : "border-zinc-300 text-zinc-800 hover:border-zinc-950"}`;
   const heading = isBodyPart(part) ? (sw ? BODY_PARTS[part].sw : BODY_PARTS[part].en) : sw ? "Mazoezi" : "Library";
 
   return (

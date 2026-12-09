@@ -8,6 +8,7 @@ import { card, secondaryButton } from "@/components/ui";
 import { archiveProgramme, createNewVersion, removeProgrammeItem } from "@/app/coach/clients/programme-actions";
 import { AddItemForm, type ExerciseOption } from "./AddItemForm";
 import { ActivateButton } from "./ActivateButton";
+import { PHASES, byPhaseThenPosition, groupByPhase, isPhase } from "@/lib/phases";
 
 const fmtRest = (s: number | null) => (s === null ? null : s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} rest` : `${s}s rest`);
 
@@ -16,10 +17,10 @@ export default async function ProgrammePage({
   searchParams,
 }: {
   params: Promise<{ id: string; pid: string }>;
-  searchParams: Promise<{ day?: string; all?: string }>;
+  searchParams: Promise<{ day?: string; all?: string; phase?: string }>;
 }) {
   const { id, pid } = await params;
-  const { day, all } = await searchParams;
+  const { day, all, phase } = await searchParams;
   const supabase = await createClient();
   const [{ data: client }, { data: p }, { data: items }, { data: exercises }, { data: envRows }, readiness, { data: screening }] = await Promise.all([
     supabase.from("clients").select("preferred_name").eq("id", id).maybeSingle(),
@@ -84,39 +85,47 @@ export default async function ProgrammePage({
       {days.map((d) => (
         <section key={d} className={card}>
           <h2 className="display text-xl text-zinc-950 lg:text-2xl">{d}</h2>
-          <ol className="mt-2 divide-y divide-zinc-100">
-            {(items ?? []).filter((i) => i.day_label === d).map((i) => {
-              const ex = exMap.get(i.exercise_id);
-              const dose = [
-                i.sets ? `${i.sets} sets` : null,
-                i.reps ? `${i.reps} reps` : null,
-                i.duration_s ? `${Math.round(i.duration_s / 6) / 10} min` : null,
-                i.distance_m ? `${i.distance_m} m` : null,
-                i.load_kg !== null ? `${i.load_kg} kg` : null,
-                i.tempo ? `tempo ${i.tempo}` : null,
-                fmtRest(i.rest_s),
-                i.rpe_target ? `RPE ${i.rpe_target}` : null,
-                i.rir_target !== null ? `RIR ${i.rir_target}` : null,
-              ].filter(Boolean).join(" · ");
-              return (
-                <li key={i.id} className="flex flex-wrap items-start justify-between gap-3 py-2 text-sm">
-                  <div>
-                    <p className="font-medium text-zinc-900">{i.position}. {ex?.name_en ?? "Exercise"} <span className="text-zinc-600">{ex?.name_sw ? `· ${ex.name_sw}` : ""}</span></p>
-                    <p className="text-zinc-800">{dose}</p>
-                    {i.notes ? <p className="text-zinc-700">{i.notes}</p> : null}
-                    {ex?.safety_notes ? <p className="text-xs text-amber-900">Safety: {ex.safety_notes}</p> : null}
-                  </div>
-                  {isDraft ? (
-                    <form action={removeProgrammeItem}>
-                      <input type="hidden" name="item_id" value={i.id} />
-                      <input type="hidden" name="programme_id" value={p.id} />
-                      <button type="submit" className="text-sm text-red-800 underline">Remove</button>
-                    </form>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
+          {groupByPhase((items ?? []).filter((i) => i.day_label === d).sort(byPhaseThenPosition)).map((g) => (
+            <div key={g.phase} className="mt-3">
+              <h3 className="flex items-baseline gap-2 border-b border-zinc-200 pb-1 text-xs font-bold uppercase tracking-wide text-orange-700">
+                {PHASES[g.phase].en}
+                <span className="font-semibold normal-case tracking-normal text-zinc-600">{g.items.length} exercise{g.items.length === 1 ? "" : "s"}</span>
+              </h3>
+              <ol className="divide-y divide-zinc-100">
+                {g.items.map((i) => {
+                  const ex = exMap.get(i.exercise_id);
+                  const dose = [
+                    i.sets ? `${i.sets} sets` : null,
+                    i.reps ? `${i.reps} reps` : null,
+                    i.duration_s ? `${Math.round(i.duration_s / 6) / 10} min` : null,
+                    i.distance_m ? `${i.distance_m} m` : null,
+                    i.load_kg !== null ? `${i.load_kg} kg` : null,
+                    i.tempo ? `tempo ${i.tempo}` : null,
+                    fmtRest(i.rest_s),
+                    i.rpe_target ? `RPE ${i.rpe_target}` : null,
+                    i.rir_target !== null ? `RIR ${i.rir_target}` : null,
+                  ].filter(Boolean).join(" · ");
+                  return (
+                    <li key={i.id} className="flex flex-wrap items-start justify-between gap-3 py-2 text-sm">
+                      <div>
+                        <p className="font-medium text-zinc-900">{ex?.name_en ?? "Exercise"} <span className="text-zinc-600">{ex?.name_sw ? `· ${ex.name_sw}` : ""}</span></p>
+                        <p className="text-zinc-800">{dose}</p>
+                        {i.notes ? <p className="text-zinc-700">{i.notes}</p> : null}
+                        {ex?.safety_notes ? <p className="text-xs text-amber-900">Safety: {ex.safety_notes}</p> : null}
+                      </div>
+                      {isDraft ? (
+                        <form action={removeProgrammeItem}>
+                          <input type="hidden" name="item_id" value={i.id} />
+                          <input type="hidden" name="programme_id" value={p.id} />
+                          <button type="submit" className="text-sm text-red-800 underline">Remove</button>
+                        </form>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
         </section>
       ))}
 
@@ -136,7 +145,7 @@ export default async function ProgrammePage({
               {!equipmentFor.has(env) ? " No equipment recorded for this place yet — only bodyweight exercises will fit." : ""}
             </p>
           ) : null}
-          <AddItemForm programmeId={p.id} options={options} defaultDay={day ?? days[days.length - 1] ?? "Day A"} />
+          <AddItemForm programmeId={p.id} options={options} defaultDay={day ?? days[days.length - 1] ?? "Day A"} defaultPhase={isPhase(phase) ? phase : "main"} />
         </section>
       ) : null}
 

@@ -4,6 +4,7 @@ import { requireCoach } from "@/lib/auth";
 import { getReadiness } from "@/lib/clients";
 import { sessionOutcome, type SetStatus } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
+import { byPhaseThenPosition, phaseOf } from "@/lib/phases";
 
 export type FormState = { error?: string } | undefined;
 const text = (v: FormDataEntryValue | null, max = 500) => {
@@ -50,10 +51,11 @@ export async function startSession(_prev: FormState, form: FormData): Promise<Fo
   if (programmeId && dayLabel) {
     const { data: items } = await supabase
       .from("programme_items")
-      .select("exercise_id, sets, reps, load_kg")
+      .select("exercise_id, sets, reps, load_kg, phase, position")
       .eq("programme_id", programmeId)
       .eq("day_label", dayLabel)
       .order("position");
+    items?.sort(byPhaseThenPosition);
     const rows = (items ?? []).flatMap((it) =>
       Array.from({ length: Math.max(1, it.sets ?? 1) }, (_, i) => ({
         session_id: id,
@@ -61,6 +63,7 @@ export async function startSession(_prev: FormState, form: FormData): Promise<Fo
         set_number: i + 1,
         planned_reps: it.reps,
         planned_load_kg: it.load_kg,
+        phase: phaseOf(it.phase),
         status: "planned" as const,
       })),
     );
@@ -83,6 +86,8 @@ export interface SetInput {
   status: SetStatus;
   substitutedFrom: string | null;
   notes: string | null;
+  /** Part of the day (warm-up, main workout…). */
+  phase?: string;
 }
 
 export interface SessionInput {
@@ -138,6 +143,7 @@ export async function saveSession(input: SessionInput): Promise<{ error?: string
     status: s.status,
     substituted_from: s.substitutedFrom,
     notes: s.notes?.slice(0, 300) ?? null,
+    phase: phaseOf(s.phase),
   }));
   const updates = rows.filter((r) => "id" in r);
   const inserts = rows.filter((r) => !("id" in r));

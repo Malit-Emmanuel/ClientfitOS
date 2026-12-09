@@ -81,6 +81,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           status: s.status as SetStatus,
           substitutedFrom: s.substituted_from,
           notes: s.notes,
+          phase: s.phase,
         }))}
         exercises={(exercises ?? []).map((e) => ({ id: e.id, label: `${e.code ?? ""} ${e.name_en}`.trim(), group: e.body_part ?? null, search: [e.name_sw, e.target, ...(e.muscles ?? [])].filter(Boolean).join(" "), cue: e.cues_en, safety: e.safety_notes }))}
       />

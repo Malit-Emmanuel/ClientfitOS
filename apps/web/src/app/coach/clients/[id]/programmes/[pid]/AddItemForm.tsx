@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import { addProgrammeItem } from "@/app/coach/clients/programme-actions";
 import { field, label, primaryButton } from "@/components/ui";
 import { ExercisePicker } from "@/components/ExercisePicker";
+import { PHASES, PHASE_KEYS, type Phase } from "@/lib/phases";
 
 export interface ExerciseOption {
   id: string;
@@ -15,9 +16,10 @@ export interface ExerciseOption {
   missing: string[];
 }
 
-export function AddItemForm({ programmeId, options, defaultDay }: { programmeId: string; options: ExerciseOption[]; defaultDay: string }) {
+export function AddItemForm({ programmeId, options, defaultDay, defaultPhase }: { programmeId: string; options: ExerciseOption[]; defaultDay: string; defaultPhase: Phase }) {
   const [state, action, pending] = useActionState(addProgrammeItem, undefined);
-  const [picked, setPicked] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [phase, setPhase] = useState<Phase>(defaultPhase);
   return (
     <form action={action} className="mt-3 flex flex-col gap-4">
       <input type="hidden" name="programme_id" value={programmeId} />
@@ -25,13 +27,39 @@ export function AddItemForm({ programmeId, options, defaultDay }: { programmeId:
         <label htmlFor="day_label" className={label}>Day *</label>
         <input id="day_label" name="day_label" required defaultValue={defaultDay} maxLength={40} className={field} />
       </div>
+      <fieldset>
+        <legend className={label}>Part of the day *</legend>
+        <input type="hidden" name="phase" value={phase} />
+        <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-5" role="radiogroup" aria-label="Part of the day">
+          {PHASE_KEYS.map((k, i) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={phase === k}
+              onClick={() => setPhase(k)}
+              className={`rounded-xl border px-3 py-2 text-left text-sm ${
+                phase === k ? "theme-fixed border-zinc-950 bg-zinc-950 text-white outline-2 outline-orange-600" : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-950"
+              }`}
+            >
+              <span className="block font-bold">{i + 1}. {PHASES[k].en}</span>
+              <span className={`block text-xs ${phase === k ? "text-zinc-300" : "text-zinc-600"}`}>{PHASES[k].hint}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <ExercisePicker
         name="exercise_id"
+        label="Exercises (tick one or more)"
         required
-        value={picked}
-        onChange={setPicked}
+        value=""
+        onChange={() => {}}
+        selected={picked}
+        onSelectedChange={setPicked}
+        initialPart={defaultPhase === "warm_up" ? "warm_up" : "all"}
         options={options.map((o) => ({ id: o.id, label: o.label, group: o.group, search: o.search, muted: !o.fits, note: o.fits ? undefined : `Missing: ${o.missing.join(", ")}` }))}
       />
+      {picked.length > 1 ? <p className="-mt-2 text-xs text-zinc-700">The sets, reps and times below apply to each ticked exercise. Leave them blank where they don&apos;t fit, e.g. use Duration for a 1-minute warm-up drill.</p> : null}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ["sets", "Sets", "3"],
@@ -60,7 +88,7 @@ export function AddItemForm({ programmeId, options, defaultDay }: { programmeId:
         </div>
       </div>
       {state?.error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p> : null}
-      <button type="submit" disabled={pending || !picked} className={`${primaryButton} self-start`}>{pending ? "Adding…" : picked ? "Add to programme" : "Choose an exercise first"}</button>
+      <button type="submit" disabled={pending || picked.length === 0} className={`${primaryButton} self-start`}>{pending ? "Adding…" : picked.length === 0 ? "Tick at least one exercise" : `Add ${picked.length} to ${PHASES[phase].en}`}</button>
     </form>
   );
 }

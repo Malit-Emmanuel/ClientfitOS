@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireCoach } from "@/lib/auth";
 import { getReadiness } from "@/lib/clients";
 import { createClient } from "@/lib/supabase/server";
+import { isPhase } from "@/lib/phases";
 
 export type FormState = { error?: string } | undefined;
 
@@ -72,9 +73,11 @@ export async function addProgrammeItem(_prev: FormState, form: FormData): Promis
   if (!p) return { error: "Programme not found." };
   if (p.status !== "draft") return { error: "Only draft programmes can be edited. Create a new version instead." };
   const dayLabel = text(form.get("day_label"), 40);
-  const exerciseId = text(form.get("exercise_id"), 40);
+  const exerciseIds = [...new Set(form.getAll("exercise_id").map((v) => text(v, 40)).filter((v): v is string => !!v))].slice(0, 30);
+  const phaseRaw = text(form.get("phase"), 20);
+  const phase = isPhase(phaseRaw) ? phaseRaw : "main";
   if (!dayLabel) return { error: "Enter the day (e.g. Day A or Monday)." };
-  if (!exerciseId) return { error: "Choose an exercise." };
+  if (exerciseIds.length === 0) return { error: "Tick at least one exercise." };
 
   const sets = int(form.get("sets"), 1, 20);
   const durationMin = dec(form.get("duration_min"), 0, 300);
@@ -96,24 +99,28 @@ export async function addProgrammeItem(_prev: FormState, form: FormData): Promis
     .eq("day_label", dayLabel)
     .order("position", { ascending: false })
     .limit(1);
-  const { error } = await supabase.from("programme_items").insert({
-    programme_id: p.id,
-    day_label: dayLabel,
-    position: (last?.[0]?.position ?? 0) + 1,
-    exercise_id: exerciseId,
-    sets,
-    reps,
-    duration_s: durationMin === null ? null : Math.round(durationMin * 60),
-    distance_m: distanceM,
-    load_kg: loadKg,
-    tempo: text(form.get("tempo"), 20),
-    rest_s: restS,
-    rpe_target: rpe,
-    rir_target: rir,
-    notes: text(form.get("notes"), 300),
-  });
-  if (error) return { error: "The exercise could not be added." };
-  redirect(`/coach/clients/${p.client_id}/programmes/${p.id}?day=${encodeURIComponent(dayLabel)}`);
+  const start = last?.[0]?.position ?? 0;
+  const { error } = await supabase.from("programme_items").insert(
+    exerciseIds.map((exerciseId, i) => ({
+      programme_id: p.id,
+      day_label: dayLabel,
+      phase,
+      position: start + i + 1,
+      exercise_id: exerciseId,
+      sets,
+      reps,
+      duration_s: durationMin === null ? null : Math.round(durationMin * 60),
+      distance_m: distanceM,
+      load_kg: loadKg,
+      tempo: text(form.get("tempo"), 20),
+      rest_s: restS,
+      rpe_target: rpe,
+      rir_target: rir,
+      notes: text(form.get("notes"), 300),
+    })),
+  );
+  if (error) return { error: exerciseIds.length > 1 ? "The exercises could not be added." : "The exercise could not be added." };
+  redirect(`/coach/clients/${p.client_id}/programmes/${p.id}?day=${encodeURIComponent(dayLabel)}&phase=${phase}`);
 }
 
 export async function removeProgrammeItem(form: FormData) {

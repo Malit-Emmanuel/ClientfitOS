@@ -5,6 +5,7 @@ import type { SetStatus } from "@/lib/sessions";
 import { saveSession, skipSession, stopForRedFlag, type SetInput } from "@/app/coach/clients/session-actions";
 import { field, label, primaryButton, secondaryButton } from "@/components/ui";
 import { ExercisePicker } from "@/components/ExercisePicker";
+import { PHASES, PHASE_KEYS, phaseOf, type Phase } from "@/lib/phases";
 
 interface ExerciseOpt { id: string; label: string; group: string | null; search: string; cue: string | null; safety: string | null }
 interface SessionState { id: string; readiness: number | null; sessionRpe: number | null; durationMin: number | null; painReported: boolean; coachNotes: string | null; clientFeedback: string | null }
@@ -29,6 +30,9 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
   const [showStop, setShowStop] = useState(false);
   const exMap = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const order = [...new Set(sets.map((s) => s.exerciseId))];
+  const phaseFor = (exId: string) => phaseOf(sets.find((s) => s.exerciseId === exId)?.phase);
+  const phaseGroups = PHASE_KEYS.map((ph) => ({ phase: ph, ids: order.filter((exId) => phaseFor(exId) === ph) })).filter((g) => g.ids.length > 0);
+  const [addPhase, setAddPhase] = useState<Phase>("main");
 
   const update = (idx: number, patch: Partial<SetInput>) => setSets((all) => all.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
   const markDone = (idx: number) => {
@@ -39,11 +43,11 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
     const changed = (plannedReps !== null && reps !== plannedReps) || (s.plannedLoadKg !== null && loadKg !== s.plannedLoadKg) || !!s.substitutedFrom;
     update(idx, { reps, loadKg, status: changed ? "modified" : "completed" });
   };
-  const addSet = (exerciseId: string) =>
+  const addSet = (exerciseId: string, phase?: Phase) =>
     setSets((all) => {
       const same = all.filter((s) => s.exerciseId === exerciseId);
       const last = same[same.length - 1];
-      return [...all, { exerciseId, setNumber: (last?.setNumber ?? 0) + 1, plannedReps: null, plannedLoadKg: null, reps: last?.reps ?? null, loadKg: last?.loadKg ?? null, durationS: null, distanceM: null, rpe: null, status: "planned", substitutedFrom: null, notes: null }];
+      return [...all, { phase: phase ?? last?.phase ?? "main", exerciseId, setNumber: (last?.setNumber ?? 0) + 1, plannedReps: null, plannedLoadKg: null, reps: last?.reps ?? null, loadKg: last?.loadKg ?? null, durationS: null, distanceM: null, rpe: null, status: "planned", substitutedFrom: null, notes: null }];
     });
   const substitute = (fromId: string, toId: string) =>
     setSets((all) => all.map((s) => (s.exerciseId === fromId && s.status === "planned" ? { ...s, exerciseId: toId, substitutedFrom: s.substitutedFrom ?? fromId } : s)));
@@ -94,7 +98,12 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
         </form>
       ) : null}
 
-      {order.map((exId) => {
+      {phaseGroups.map((g) => (
+        <div key={g.phase} className="flex flex-col gap-3">
+          {phaseGroups.length > 1 || g.phase !== "main" ? (
+            <h2 className="display border-b-2 border-zinc-950 pb-1 text-lg text-zinc-950">{PHASES[g.phase].en}</h2>
+          ) : null}
+      {g.ids.map((exId) => {
         const ex = exMap.get(exId);
         const rows = sets.map((s, i) => ({ s, i })).filter(({ s }) => s.exerciseId === exId);
         const firstSub = rows.find(({ s }) => s.substitutedFrom)?.s.substitutedFrom;
@@ -141,12 +150,20 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
           </section>
         );
       })}
+        </div>
+      ))}
 
       <div className="flex flex-col gap-2">
         <ExercisePicker compact label="Add another exercise" value={addEx} onChange={setAddEx} options={exercises} />
-        <button type="button" disabled={!addEx} onClick={() => { addSet(addEx); setAddEx(""); }} className={`${secondaryButton} self-start`}>
-          {addEx ? "Add to this session" : "Choose an exercise first"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="add_phase" className="text-sm text-zinc-800">to</label>
+          <select id="add_phase" value={addPhase} onChange={(e) => setAddPhase(e.target.value as Phase)} className="rounded-lg border border-zinc-300 bg-white px-2 py-2 text-sm text-zinc-900">
+            {PHASE_KEYS.map((k) => <option key={k} value={k}>{PHASES[k].en}</option>)}
+          </select>
+          <button type="button" disabled={!addEx} onClick={() => { addSet(addEx, addPhase); setAddEx(""); }} className={secondaryButton}>
+            {addEx ? "Add to this session" : "Choose an exercise first"}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">

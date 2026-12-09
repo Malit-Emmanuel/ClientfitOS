@@ -18,6 +18,7 @@ export interface PickerOption {
 /**
  * Exercise chooser: type to search, or tap a body part (Chest, Back, Legs…) to see only those.
  * With `name`, a hidden input carries the chosen id so it works inside a plain form.
+ * With `selected` and `onSelectedChange`, it becomes a tick list: tick several exercises, each sent as `name`.
  */
 export function ExercisePicker({
   options,
@@ -27,6 +28,9 @@ export function ExercisePicker({
   label = "Exercise",
   required,
   compact,
+  selected,
+  onSelectedChange,
+  initialPart = "all",
 }: {
   options: PickerOption[];
   value: string;
@@ -35,10 +39,14 @@ export function ExercisePicker({
   label?: string;
   required?: boolean;
   compact?: boolean;
+  selected?: string[];
+  onSelectedChange?: (ids: string[]) => void;
+  initialPart?: BodyPart | "all";
 }) {
+  const multi = !!selected && !!onSelectedChange;
   const id = useId();
   const [query, setQuery] = useState("");
-  const [part, setPart] = useState<BodyPart | "all">("all");
+  const [part, setPart] = useState<BodyPart | "all">(initialPart);
   const [open, setOpen] = useState(!value);
   const chosen = options.find((o) => o.id === value);
 
@@ -48,10 +56,15 @@ export function ExercisePicker({
 
   const chip = (active: boolean) =>
     `flex h-8 shrink-0 items-center rounded-full border px-3 text-xs font-semibold ${
-      active ? "theme-fixed border-zinc-950 bg-zinc-950 text-white" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-950"
+      active ? "theme-fixed border-zinc-950 bg-zinc-950 text-white outline-2 outline-orange-600" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-950"
     }`;
 
+  const ticked = new Set(selected ?? []);
   const pick = (optionId: string) => {
+    if (multi) {
+      onSelectedChange!(ticked.has(optionId) ? selected!.filter((x) => x !== optionId) : [...selected!, optionId]);
+      return;
+    }
     onChange(optionId);
     setOpen(false);
     setQuery("");
@@ -59,13 +72,34 @@ export function ExercisePicker({
 
   return (
     <div className="flex flex-col gap-2">
-      {name ? <input type="hidden" name={name} value={value} required={required} /> : null}
+      {name && !multi ? <input type="hidden" name={name} value={value} required={required} /> : null}
+      {name && multi ? selected!.map((x) => <input key={x} type="hidden" name={name} value={x} />) : null}
       <label htmlFor={`${id}-q`} className="block text-sm font-semibold text-zinc-900">
         {label}
         {required ? " *" : ""}
       </label>
 
-      {chosen && !open ? (
+      {multi && selected!.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {selected!.map((x) => {
+            const o = options.find((opt) => opt.id === x);
+            return (
+              <button
+                key={x}
+                type="button"
+                onClick={() => pick(x)}
+                aria-label={`Remove ${o?.label ?? "exercise"}`}
+                className="flex items-center gap-1.5 rounded-full border-2 border-orange-600 bg-orange-50 px-3 py-1 text-xs font-semibold text-zinc-950"
+              >
+                {o?.label ?? "Exercise"} <span aria-hidden className="text-orange-800">×</span>
+              </button>
+            );
+          })}
+          <button type="button" onClick={() => onSelectedChange!([])} className="text-xs text-zinc-700 underline">Clear all</button>
+        </div>
+      ) : null}
+
+      {!multi && chosen && !open ? (
         <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-orange-600 bg-orange-50 px-3 py-2">
           <div className="min-w-0">
             <p className="truncate font-semibold text-zinc-950">{chosen.label}</p>
@@ -96,7 +130,7 @@ export function ExercisePicker({
               </button>
             ))}
           </div>
-          <div className={`${compact ? "max-h-64" : "max-h-80"} overflow-y-auto`} role="listbox" aria-label="Exercises">
+          <div className={`${compact ? "max-h-64" : "max-h-80"} overflow-y-auto`} role="listbox" aria-multiselectable={multi || undefined} aria-label="Exercises">
             {groups.length === 0 ? (
               <p className="px-2 py-3 text-sm text-zinc-600">No exercise matches &ldquo;{query}&rdquo;. Try fewer letters or another body part.</p>
             ) : (
@@ -110,19 +144,31 @@ export function ExercisePicker({
                       key={o.id}
                       type="button"
                       role="option"
-                      aria-selected={o.id === value}
+                      aria-selected={multi ? ticked.has(o.id) : o.id === value}
                       onClick={() => pick(o.id)}
-                      className={`flex w-full flex-col items-start rounded-lg px-2 py-2 text-left hover:bg-zinc-100 ${o.id === value ? "bg-orange-50" : ""} ${o.muted ? "opacity-70" : ""}`}
+                      className={`flex w-full items-start gap-3 rounded-lg px-2 py-2 text-left hover:bg-zinc-100 ${(multi ? ticked.has(o.id) : o.id === value) ? "bg-orange-50" : ""} ${o.muted ? "opacity-70" : ""}`}
                     >
-                      <span className="text-sm font-medium text-zinc-950">{o.label}</span>
-                      {o.note ? <span className="text-xs text-amber-900">{o.note}</span> : null}
+                      {multi ? (
+                        <span
+                          aria-hidden
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 text-xs font-bold ${
+                            ticked.has(o.id) ? "theme-fixed border-orange-600 bg-orange-600 text-zinc-950" : "border-zinc-400 bg-white"
+                          }`}
+                        >
+                          {ticked.has(o.id) ? "✓" : ""}
+                        </span>
+                      ) : null}
+                      <span className="flex flex-col">
+                        <span className="text-sm font-medium text-zinc-950">{o.label}</span>
+                        {o.note ? <span className="text-xs text-amber-900">{o.note}</span> : null}
+                      </span>
                     </button>
                   ))}
                 </div>
               ))
             )}
           </div>
-          {chosen ? (
+          {!multi && chosen ? (
             <button type="button" onClick={() => setOpen(false)} className="self-start px-2 text-xs text-zinc-700 underline">
               Keep {chosen.label}
             </button>
