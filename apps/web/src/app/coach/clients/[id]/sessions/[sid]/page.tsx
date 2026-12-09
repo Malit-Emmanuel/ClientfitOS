@@ -3,12 +3,17 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { sessionSummary, type SetStatus } from "@/lib/sessions";
 import { StatusBadge } from "@/components/StatusBadge";
-import { card } from "@/components/ui";
+import { card, primaryButton } from "@/components/ui";
+import { beginScheduledSession, skipSession } from "@/app/coach/clients/session-actions";
+import { PHASES, groupByPhase } from "@/lib/phases";
 import { SessionLogger } from "./SessionLogger";
 
-export default async function SessionPage({ params }: { params: Promise<{ id: string; sid: string }> }) {
+export default async function SessionPage({ params, searchParams }: { params: Promise<{ id: string; sid: string }>; searchParams: Promise<{ blocked?: string }> }) {
   const { id, sid } = await params;
+  const { blocked } = await searchParams;
   const supabase = await createClient();
+  // Sessions end by themselves 2 hours after they start.
+  await supabase.rpc("end_overdue_sessions");
   const [{ data: client }, { data: session }, { data: sets }, { data: exercises }] = await Promise.all([
     supabase.from("clients").select("preferred_name").eq("id", id).maybeSingle(),
     supabase.from("sessions").select("*").eq("id", sid).eq("client_id", id).maybeSingle(),
@@ -39,6 +44,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           <div><p className="text-zinc-600">Session RPE</p><p className="text-xl font-bold">{session.session_rpe ?? "—"}</p></div>
           <div><p className="text-zinc-600">Training load (sRPE × min)</p><p className="text-xl font-bold">{sum.srpeLoad ?? "—"}</p></div>
         </div>
+        {session.ended_automatically ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-800">Ended by itself 2 hours after it started. Sets that weren&apos;t marked were counted as skipped.</p> : null}
         {session.pain_reported ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950">Pain or symptoms were reported in this session.</p> : null}
         {session.skip_reason ? <p className="text-sm text-zinc-800">Reason: {session.skip_reason}</p> : null}
         {[...groups.entries()].map(([exId, list]) => (
@@ -60,12 +66,50 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     );
   }
 
+  const when = (t: string) => new Date(t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" });
+  if (!session.started_at) {
+    const byExercise = [...new Map((sets ?? []).map((s) => [`${s.phase}:${s.exercise_id}`, s])).values()];
+    const phases = groupByPhase(byExercise);
+    return (
+      <div className="flex flex-col gap-4">
+        <Link href={`/coach/clients/${id}/sessions`} className="text-sm text-orange-800 underline">← {client.preferred_name}&apos;s sessions</Link>
+        <h1 className="display text-4xl text-zinc-950 lg:text-5xl">{session.day_label ?? "Session"} — {client.preferred_name}</h1>
+        <section className={`${card} flex flex-col gap-3`}>
+          <p className="text-sm font-bold uppercase tracking-wide text-orange-800">Scheduled · {when(session.scheduled_at)}</p>
+          <p className="text-sm text-zinc-800">When you begin, the session runs until you press End session, or ends by itself after 2 hours.</p>
+          {blocked ? <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950">The client isn&apos;t ready to train: record consent and a valid PAR-Q+ clearance first.</p> : null}
+          <form action={beginScheduledSession}>
+            <input type="hidden" name="session_id" value={session.id} />
+            <button type="submit" className={primaryButton}>Start working out now</button>
+          </form>
+          <form action={skipSession} className="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3 text-sm">
+            <input type="hidden" name="session_id" value={session.id} />
+            <span className="text-zinc-700">Not happening?</span>
+            <button type="submit" className="text-orange-800 underline">Cancel this workout (mark as skipped)</button>
+          </form>
+        </section>
+        {phases.map((g) => (
+          <section key={g.phase} className={card}>
+            <h2 className="text-xs font-bold uppercase tracking-wide text-orange-700">{PHASES[g.phase].en}</h2>
+            <ul className="mt-2 flex flex-col gap-1 text-sm text-zinc-900">
+              {g.items.map((s) => {
+                const count = (sets ?? []).filter((x) => x.exercise_id === s.exercise_id && x.phase === s.phase).length;
+                return <li key={s.id}>{s.superset ? <span className="theme-fixed mr-1.5 rounded bg-orange-600 px-1.5 text-xs font-bold text-zinc-950">{s.superset}</span> : null}{exName.get(s.exercise_id) ?? "Exercise"} <span className="text-zinc-600">· {count} set{count === 1 ? "" : "s"}{s.planned_reps ? ` × ${s.planned_reps}` : ""}{s.planned_load_kg !== null ? ` · ${s.planned_load_kg} kg` : ""}</span></li>;
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <Link href={`/coach/clients/${id}/sessions`} className="text-sm text-orange-800 underline">← {client.preferred_name}&apos;s sessions</Link>
       <h1 className="display text-4xl text-zinc-950 lg:text-5xl">{session.day_label ?? "Free session"} — {client.preferred_name}</h1>
       <SessionLogger
         clientId={id}
+        endsAt={new Date(new Date(session.started_at).getTime() + 2 * 3600_000).toISOString()}
         session={{ id: session.id, readiness: session.readiness, sessionRpe: session.session_rpe === null ? null : Number(session.session_rpe), durationMin: session.duration_min, painReported: session.pain_reported, coachNotes: session.coach_notes, clientFeedback: session.client_feedback }}
         initialSets={(sets ?? []).map((s) => ({
           id: s.id,

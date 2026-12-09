@@ -31,6 +31,7 @@ export function ExercisePicker({
   selected,
   onSelectedChange,
   initialPart = "all",
+  hideTags,
 }: {
   options: PickerOption[];
   value: string;
@@ -42,6 +43,8 @@ export function ExercisePicker({
   selected?: string[];
   onSelectedChange?: (ids: string[]) => void;
   initialPart?: BodyPart | "all";
+  /** Multi mode: don't repeat the ticked exercises as tags (the caller lists them itself). */
+  hideTags?: boolean;
 }) {
   const multi = !!selected && !!onSelectedChange;
   const id = useId();
@@ -79,7 +82,7 @@ export function ExercisePicker({
         {required ? " *" : ""}
       </label>
 
-      {multi && selected!.length > 0 ? (
+      {multi && !hideTags && selected!.length > 0 ? (
         <div className="flex flex-wrap items-center gap-1.5">
           {selected!.map((x) => {
             const o = options.find((opt) => opt.id === x);

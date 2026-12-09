@@ -27,7 +27,7 @@ export function StartSessionForm({
   const [environment, setEnvironment] = useState(programme?.environment ?? "gym");
 
   const modes: { key: Mode; title: string; hint: string }[] = [
-    { key: "build", title: "Build today's workout", hint: "Tick body parts, then exercises" },
+    { key: "build", title: "Build today's workout", hint: "Name the day, then warm-up, main workout, warm-down" },
     ...(hasProgramme ? [{ key: "programme" as Mode, title: "A day from the programme", hint: programme!.title }] : []),
     { key: "free", title: "Free session", hint: "Add exercises as you go" },
   ];
@@ -81,9 +81,8 @@ export function StartSessionForm({
           key="build"
           options={options}
           defaultDay=""
-          askBodyParts
-          doneLabel="start session with"
-          onSave={(dayLabel, items, bodyParts) => startBuiltSession({ clientId, dayLabel, presence, environment, appointmentId, bodyParts, items })}
+          forSession
+          onSave={(dayLabel, items, bodyParts, scheduleAt) => startBuiltSession({ clientId, dayLabel, presence, environment, appointmentId, bodyParts, items, scheduleAt })}
         >
           {whereFields}
         </DayBuilder>

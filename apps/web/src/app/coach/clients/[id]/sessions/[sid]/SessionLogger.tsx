@@ -18,7 +18,7 @@ const STATUS_STYLE: Record<SetStatus, string> = {
   skipped: "border-zinc-300 bg-zinc-100 opacity-70",
 };
 
-export function SessionLogger({ clientId, session, initialSets, exercises, bodyParts = [] }: { clientId: string; session: SessionState; initialSets: SetInput[]; exercises: ExerciseOpt[]; bodyParts?: string[] }) {
+export function SessionLogger({ clientId, session, initialSets, exercises, bodyParts = [], endsAt }: { endsAt?: string; clientId: string; session: SessionState; initialSets: SetInput[]; exercises: ExerciseOpt[]; bodyParts?: string[] }) {
   const router = useRouter();
   const [sets, setSets] = useState<SetInput[]>(initialSets);
   const [meta, setMeta] = useState(session);
@@ -28,6 +28,8 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
   const [addEx, setAddEx] = useState("");
   const [swapping, setSwapping] = useState<string | null>(null);
   const [showStop, setShowStop] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const unmarked = sets.filter((s) => s.status === "planned").length;
   const exMap = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   // Isolation: a workout built for today's body parts only offers those (plus warm-up, full body and core).
   const pickable = useMemo(() => {
@@ -58,11 +60,14 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
   const substitute = (fromId: string, toId: string) =>
     setSets((all) => all.map((s) => (s.exerciseId === fromId && s.status === "planned" ? { ...s, exerciseId: toId, substitutedFrom: s.substitutedFrom ?? fromId } : s)));
 
-  async function save(finish: boolean) {
+  async function save(finish: boolean, skipRest = false) {
+    const toSave = skipRest ? sets.map((s) => (s.status === "planned" ? { ...s, status: "skipped" as const } : s)) : sets;
+    if (skipRest) setSets(toSave);
+    setConfirmEnd(false);
     setBusy(true);
     setError(null);
     setSaved(null);
-    const result = await saveSession({ sessionId: meta.id, finish, readiness: meta.readiness, sessionRpe: meta.sessionRpe, durationMin: meta.durationMin, painReported: meta.painReported, coachNotes: meta.coachNotes, clientFeedback: meta.clientFeedback, sets });
+    const result = await saveSession({ sessionId: meta.id, finish, readiness: meta.readiness, sessionRpe: meta.sessionRpe, durationMin: meta.durationMin, painReported: meta.painReported, coachNotes: meta.coachNotes, clientFeedback: meta.clientFeedback, sets: toSave });
     setBusy(false);
     if (result.error) {
       setError(result.error);
@@ -198,8 +203,18 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
       {saved ? <p role="status" className="text-sm text-orange-800">{saved}</p> : null}
       <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-zinc-200 bg-white py-3">
         <button type="button" disabled={busy} onClick={() => save(false)} className={secondaryButton}>Save progress</button>
-        <button type="button" disabled={busy} onClick={() => save(true)} className={primaryButton}>Finish session</button>
+        <button type="button" disabled={busy} onClick={() => (unmarked ? setConfirmEnd(true) : save(true))} className={primaryButton}>End session</button>
+        {endsAt ? <p className="w-full text-xs text-zinc-600">Ends by itself at {new Date(endsAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} (2 hours after starting).</p> : null}
       </div>
+      {confirmEnd ? (
+        <div role="alertdialog" aria-label="End session" className="flex flex-col gap-2 rounded-xl border-2 border-orange-600 p-3">
+          <p className="text-sm text-zinc-900">{unmarked} set{unmarked === 1 ? " is" : "s are"} not marked yet. End the session anyway? {unmarked === 1 ? "It" : "They"} will be saved as skipped.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy} onClick={() => save(true, true)} className={primaryButton}>End session anyway</button>
+            <button type="button" onClick={() => setConfirmEnd(false)} className={secondaryButton}>Keep training</button>
+          </div>
+        </div>
+      ) : null}
       <form action={skipSession} className="flex flex-wrap items-end gap-2 border-t border-zinc-200 pt-3">
         <input type="hidden" name="session_id" value={meta.id} />
         <div className="flex-1">

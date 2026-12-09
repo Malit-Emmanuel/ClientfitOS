@@ -3,51 +3,65 @@ import { useState, type ReactNode } from "react";
 import { ExercisePicker, type PickerOption } from "@/components/ExercisePicker";
 import { field, label, primaryButton, secondaryButton } from "@/components/ui";
 import { BODY_PARTS, BODY_PART_KEYS, type BodyPart } from "@/lib/exercise-groups";
-import { PHASES, PHASE_KEYS, orderBySuperset, type Phase } from "@/lib/phases";
+import { PHASES, orderBySuperset, type Phase } from "@/lib/phases";
 import type { DayItemInput } from "@/app/coach/clients/programme-actions";
 import type { ExerciseOption } from "./AddItemForm";
 
 type Slot = Phase | "core";
-type Dose = { sets: string; reps: string; durationMin: string; distanceM: string; loadKg: string; restS: string };
+type DoseKey = "sets" | "reps" | "durationMin" | "distanceM" | "loadKg" | "restS";
+type Dose = Record<DoseKey, string>;
 const EMPTY: Dose = { sets: "", reps: "", durationMin: "", distanceM: "", loadKg: "", restS: "" };
 const LETTERS = ["A", "B", "C", "D", "E"];
-type StepKey = Phase | "review" | "parts";
-const PHASE_STEPS: { key: StepKey; title: string }[] = [...PHASE_KEYS.map((k) => ({ key: k as StepKey, title: PHASES[k].en })), { key: "review", title: "Review" }];
 const TRAINABLE = BODY_PART_KEYS.filter((k) => k !== "warm_up");
 const ORDER: Slot[] = ["stretch_start", "warm_up", "main", "core", "cool_down", "stretch_end"];
 
+/** The numbers asked for in each part of the day, with example placeholders. */
+const FIELDS: Record<Slot, [DoseKey, string, string, "numeric" | "decimal" | "text"][]> = {
+  stretch_start: [["durationMin", "Minutes", "e.g. 5", "decimal"], ["sets", "Sets", "e.g. 1", "numeric"], ["reps", "Reps", "", "text"]],
+  warm_up: [["sets", "Sets", "e.g. 2", "numeric"], ["reps", "Reps", "e.g. 20", "text"], ["durationMin", "Minutes", "", "decimal"]],
+  main: [["sets", "Sets", "e.g. 3", "numeric"], ["reps", "Reps", "e.g. 10", "text"], ["loadKg", "Weight kg", "", "decimal"], ["restS", "Rest sec", "e.g. 90", "numeric"]],
+  core: [["sets", "Sets", "e.g. 3", "numeric"], ["reps", "Reps", "e.g. 15", "text"], ["durationMin", "Minutes", "", "decimal"], ["restS", "Rest sec", "e.g. 45", "numeric"]],
+  cool_down: [["distanceM", "Metres", "e.g. 2000", "numeric"], ["durationMin", "Minutes", "", "decimal"], ["sets", "Sets", "", "numeric"], ["reps", "Reps", "", "text"]],
+  stretch_end: [["durationMin", "Minutes", "e.g. 5", "decimal"], ["sets", "Sets", "e.g. 1", "numeric"], ["reps", "Reps", "", "text"]],
+};
+
+const STEPS = [
+  { key: "day", title: "Name the day" },
+  { key: "warm", title: "Warm-up" },
+  { key: "main", title: "Main workout" },
+  { key: "down", title: "Warm-down and final stretch" },
+] as const;
 
 /**
- * Builds a whole training day in one go: tick exercises for each part of the day,
- * pair main exercises into supersets, add the daily core block, then review and press Done.
+ * Builds a training day in four pages, each finished before the next:
+ * 1 name the day and tick its body parts, 2 warm-up, 3 main workout (only those body parts, plus core),
+ * 4 warm-down and final stretch. Sets, reps and weight are entered on the same page as the exercise.
  */
 export function DayBuilder({
   options,
   defaultDay,
   onSave,
-  askBodyParts,
-  doneLabel = "save",
+  forSession,
   children,
 }: {
   options: ExerciseOption[];
   defaultDay: string;
-  /** Saves the day; returns an error message, or redirects on success. */
-  onSave: (dayLabel: string, items: DayItemInput[], bodyParts: BodyPart[]) => Promise<{ error?: string } | undefined>;
-  /** Start by ticking today's body parts, and only show exercises for those. */
-  askBodyParts?: boolean;
-  doneLabel?: string;
-  /** Extra fields shown on the review step, e.g. where the session happens. */
+  /** Saves the day; returns an error message, or redirects on success. scheduleAt is an ISO time, or null for now. */
+  onSave: (dayLabel: string, items: DayItemInput[], bodyParts: BodyPart[], scheduleAt: string | null) => Promise<{ error?: string } | undefined>;
+  /** Starting a session: the last page offers Start working out or Schedule. */
+  forSession?: boolean;
+  /** Extra fields on the last page, e.g. where the session happens. */
   children?: ReactNode;
 }) {
-  const STEPS = askBodyParts ? [{ key: "parts" as StepKey, title: "Today's training" }, ...PHASE_STEPS] : PHASE_STEPS;
   const [parts, setParts] = useState<BodyPart[]>([]);
   const [day, setDay] = useState(defaultDay);
   const [step, setStep] = useState(0);
-  const [focus, setFocus] = useState<BodyPart | "all">("legs");
   const [picks, setPicks] = useState<Record<Slot, string[]>>({ stretch_start: [], warm_up: [], main: [], core: [], cool_down: [], stretch_end: [] });
   const [superset, setSuperset] = useState<Record<string, string>>({});
   const [doses, setDoses] = useState<Record<string, Dose>>({});
   const [skipCore, setSkipCore] = useState(false);
+  const [when, setWhen] = useState<"now" | "later">("now");
+  const [scheduleAt, setScheduleAt] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -59,31 +73,45 @@ export function DayBuilder({
     muted: !o.fits,
     note: o.fits ? undefined : `Missing: ${o.missing.join(", ")}`,
   }));
-  const coreOptions = pickerOptions.filter((o) => o.group === "core");
   // Isolation: once today's body parts are ticked, only their exercises are offered.
-  const isolate = askBodyParts && parts.length > 0;
-  const mainOptions = isolate ? pickerOptions.filter((o) => parts.includes(o.group as BodyPart) && o.group !== "core") : pickerOptions;
-  const sideOptions = isolate ? pickerOptions.filter((o) => o.group === "warm_up" || o.group === "full_body" || parts.includes(o.group as BodyPart)) : pickerOptions;
-  const partsLabel = parts.map((k) => BODY_PARTS[k].en).join(", ");
-  const togglePart = (k: BodyPart) => setParts((ps) => (ps.includes(k) ? ps.filter((x) => x !== k) : [...ps, k]));
+  const coreOptions = pickerOptions.filter((o) => o.group === "core");
+  const mainOptions = pickerOptions.filter((o) => parts.includes(o.group as BodyPart) && o.group !== "core");
+  const sideOptions = pickerOptions.filter((o) => o.group === "warm_up" || o.group === "full_body" || parts.includes(o.group as BodyPart));
+  const partsLabel = parts.map((k) => BODY_PARTS[k].en.split(" ")[0]).join(" + ");
+  const dayName = day.trim() || (partsLabel ? `${partsLabel} day` : "");
   const nameOf = (id: string) => options.find((o) => o.id === id)?.label ?? "Exercise";
   const set = (slot: Slot) => (ids: string[]) => setPicks((p) => ({ ...p, [slot]: ids }));
   const ordered = (slot: Slot) => (slot === "main" || slot === "core" ? orderBySuperset(picks[slot], (id) => superset[id] ?? "") : picks[slot]);
   const total = ORDER.reduce((n, s) => n + picks[s].length, 0);
-  const current = STEPS[step].key;
   const coreMissing = picks.core.length === 0 && !skipCore;
-
   const dose = (slot: Slot, id: string) => doses[`${slot}:${id}`] ?? EMPTY;
   const setDose = (slot: Slot, id: string, patch: Partial<Dose>) => setDoses((d) => ({ ...d, [`${slot}:${id}`]: { ...dose(slot, id), ...patch } }));
+  const togglePart = (k: BodyPart) => setParts((ps) => (ps.includes(k) ? ps.filter((x) => x !== k) : [...ps, k]));
+
+  function go(to: number) {
+    setError(null);
+    if (to > 0 && parts.length === 0) {
+      setStep(0);
+      return setError("Tick at least one body part for the day.");
+    }
+    if (to > 2 && step === 2 && coreMissing) return setError("Core is part of every day: tick at least one core exercise, or tick 'No core today'.");
+    setStep(to);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   async function done() {
     setError(null);
-    const dayLabel = day.trim() || partsLabel;
-    if (!dayLabel) return setError("Name the day first, e.g. Leg day or Monday.");
+    if (!dayName) return setError("Name the day first, e.g. Chest day.");
     if (total === 0) return setError("Tick at least one exercise.");
     if (coreMissing) {
-      setStep(STEPS.findIndex((x) => x.key === "main"));
-      return setError("Add at least one core exercise to the main workout, or tick 'No core today'.");
+      setStep(2);
+      return setError("Core is part of every day: tick at least one core exercise, or tick 'No core today'.");
+    }
+    let iso: string | null = null;
+    if (forSession && when === "later") {
+      const t = scheduleAt ? new Date(scheduleAt) : null;
+      if (!t || Number.isNaN(t.getTime()) || t.getTime() < Date.now()) return setError("Choose a date and time in the future.");
+      iso = t.toISOString();
     }
     const num = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
     const items: DayItemInput[] = ORDER.flatMap((slot) =>
@@ -103,209 +131,167 @@ export function DayBuilder({
       }),
     );
     setBusy(true);
-    const result = await onSave(dayLabel.slice(0, 40), items, parts);
+    const result = await onSave(dayName.slice(0, 40), items, parts, iso);
     if (result?.error) {
       setError(result.error);
       setBusy(false);
     }
   }
 
-  const stepper = (
-    <ol className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="Steps">
-      {STEPS.map((s, i) => {
-        const count = s.key === "parts" ? parts.length : s.key === "review" ? total : s.key === "main" ? picks.main.length + picks.core.length : picks[s.key].length;
-        return (
-          <li key={s.key}>
-            <button
-              type="button"
-              onClick={() => setStep(i)}
-              aria-current={i === step ? "step" : undefined}
-              className={`flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold ${
-                i === step ? "theme-fixed border-zinc-950 bg-zinc-950 text-white outline-2 outline-orange-600" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-950"
-              }`}
-            >
-              {s.key === "review" ? "✓" : `${i + 1}.`} {s.title}
-              {count ? <span className="theme-fixed rounded-full bg-orange-600 px-1.5 text-[11px] font-bold text-zinc-950">{count}</span> : null}
-            </button>
-          </li>
-        );
-      })}
-    </ol>
+  /** The ticked exercises of one part, each with its numbers on the same card. */
+  const doseList = (slot: Slot) =>
+    picks[slot].length ? (
+      <ul className="flex flex-col gap-2" aria-label={`${slot === "core" ? "Core" : PHASES[slot].en}: your exercises`}>
+        {ordered(slot).map((id) => {
+          const d = dose(slot, id);
+          const fields = FIELDS[slot];
+          const paired = slot === "main" || slot === "core";
+          return (
+            <li key={id} className="rounded-xl border-2 border-orange-600 bg-white p-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm font-bold text-zinc-950">{nameOf(id)}</p>
+                <button type="button" onClick={() => set(slot)(picks[slot].filter((x) => x !== id))} aria-label={`Remove ${nameOf(id)}`} className="-mr-1 -mt-1 h-8 w-8 shrink-0 rounded-full text-lg leading-none text-zinc-700 hover:bg-zinc-100">×</button>
+              </div>
+              <div className={`mt-1.5 grid gap-1.5 ${fields.length === 4 ? "grid-cols-4" : "grid-cols-3"} ${paired ? "sm:grid-cols-5" : ""}`}>
+                {fields.map(([k, t, ph, mode]) => (
+                  <label key={k} className="text-[11px] font-semibold text-zinc-700">
+                    {t}
+                    <input aria-label={`${t} for ${nameOf(id)}`} inputMode={mode} placeholder={ph} value={d[k]} onChange={(e) => setDose(slot, id, { [k]: e.target.value })} className="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-base text-zinc-900" />
+                  </label>
+                ))}
+                {paired ? (
+                  <label className="col-span-2 text-[11px] font-semibold text-zinc-700 sm:col-span-1">
+                    Superset
+                    <select aria-label={`Superset for ${nameOf(id)}`} value={superset[id] ?? ""} onChange={(e) => setSuperset((s) => ({ ...s, [id]: e.target.value }))} className="w-full rounded-lg border border-zinc-300 bg-white px-2 py-2 text-sm text-zinc-900">
+                      <option value="">None</option>
+                      {LETTERS.map((l) => <option key={l} value={l}>{l}</option>)}
+                    </select>
+                  </label>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    ) : null;
+
+  const part = (slot: Slot, title: string, hint: string, opts: PickerOption[], initial: BodyPart | "all" = "all") => (
+    <div className="flex flex-col gap-2">
+      <div>
+        <h4 className="text-base font-bold text-zinc-950">{title}</h4>
+        <p className="text-xs text-zinc-700">{hint}</p>
+      </div>
+      {doseList(slot)}
+      <ExercisePicker key={slot} compact hideTags label={picks[slot].length ? "Add more" : "Tick exercises"} value="" onChange={() => {}} selected={picks[slot]} onSelectedChange={set(slot)} options={opts} initialPart={initial} />
+    </div>
   );
 
+  const nextLabel = step < STEPS.length - 1 ? `Next: ${STEPS[step + 1].title}` : "";
+
   return (
-    <div className="mt-3 flex flex-col gap-4">
-      <div className="max-w-xs">
-        <label htmlFor="day_label" className={label}>{askBodyParts ? "Name for today (optional)" : "Day *"}</label>
-        <input id="day_label" value={day} onChange={(e) => setDay(e.target.value)} maxLength={40} placeholder={partsLabel || "e.g. Leg day"} className={field} />
+    <div className="mt-3 flex flex-col gap-5">
+      <div>
+        <div className="flex gap-1" aria-hidden>
+          {STEPS.map((s, i) => <span key={s.key} className={`h-1.5 flex-1 rounded-full ${i <= step ? "theme-fixed bg-orange-600" : "bg-zinc-200"}`} />)}
+        </div>
+        <p className="mt-2 text-xs font-bold uppercase tracking-wide text-orange-800">Step {step + 1} of {STEPS.length}{step > 0 && dayName ? ` · ${dayName}` : ""}</p>
+        <h3 className="display text-3xl text-zinc-950">{STEPS[step].title}</h3>
       </div>
-      {stepper}
 
-      {current === "parts" ? (
-        <section className="flex flex-col gap-3">
-          <div>
-            <h3 className="display text-2xl text-zinc-950">What are you training today?</h3>
-            <p className="text-sm text-zinc-700">Tick every body part for today. From here on, only their exercises are shown.</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {TRAINABLE.map((k) => {
-              const on = parts.includes(k);
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  role="checkbox"
-                  aria-checked={on}
-                  onClick={() => togglePart(k)}
-                  className={`flex items-center gap-3 rounded-xl border-2 px-3 py-3 text-left text-sm font-bold ${on ? "border-orange-600 bg-orange-50 text-zinc-950" : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-950"}`}
-                >
-                  <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border-2 text-sm ${on ? "theme-fixed border-orange-600 bg-orange-600 text-zinc-950" : "border-zinc-400 bg-white"}`}>{on ? "✓" : ""}</span>
-                  {BODY_PARTS[k].en}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={parts.length === 0} onClick={() => setStep(step + 1)} className={primaryButton}>
-              {parts.length ? `Next: ${STEPS[step + 1].title}` : "Tick at least one body part"}
-            </button>
-          </div>
-        </section>
-      ) : current !== "review" ? (
-        <section className="flex flex-col gap-3">
-          <div>
-            <h3 className="display text-2xl text-zinc-950">{step + 1}. {PHASES[current].en}</h3>
-            <p className="text-sm text-zinc-700">{PHASES[current].hint}. Tick every exercise you want, then go to the next part.</p>
-            {isolate ? <p className="mt-1 text-xs font-semibold text-orange-800">Showing only today&apos;s training: {partsLabel}</p> : null}
-          </div>
-
-          {current === "main" ? (
-            <>
-              {askBodyParts ? null : <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-zinc-900">Today&apos;s focus</span>
-                <select aria-label="Today's focus" value={focus} onChange={(e) => setFocus(e.target.value as BodyPart | "all")} className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900">
-                  <option value="all">Any</option>
-                  {BODY_PART_KEYS.filter((k) => k !== "warm_up").map((k) => <option key={k} value={k}>{BODY_PARTS[k].en}</option>)}
-                </select>
-                <span className="text-xs text-zinc-600">Tap another body part (e.g. Arms) to add it as well.</span>
-              </div>}
-              <ExercisePicker key={`main-${focus}`} label="Main exercises" value="" onChange={() => {}} selected={picks.main} onSelectedChange={set("main")} options={mainOptions} initialPart={askBodyParts ? "all" : focus} />
-
-              <div className="rounded-2xl border-2 border-orange-600 p-3">
-                <ExercisePicker key="core" compact label="Core (every day) *" value="" onChange={() => {}} selected={picks.core} onSelectedChange={set("core")} options={coreOptions} />
-                <label className="mt-2 flex items-center gap-2 text-sm text-zinc-800">
-                  <input type="checkbox" checked={skipCore} onChange={(e) => setSkipCore(e.target.checked)} className="h-5 w-5 accent-orange-700" />
-                  No core today
-                </label>
-              </div>
-
-              {picks.main.length + picks.core.length > 1 ? (
-                <div className="rounded-2xl bg-zinc-100 p-3">
-                  <p className="text-sm font-semibold text-zinc-950">Supersets</p>
-                  <p className="text-xs text-zinc-700">Give exercises done back to back the same letter, e.g. Walking Lunge and Bicep Curl both A.</p>
-                  <ul className="mt-2 flex flex-col gap-1.5">
-                    {[...picks.main, ...picks.core].map((id) => (
-                      <li key={id} className="flex items-center justify-between gap-2">
-                        <span className="text-sm text-zinc-900">{nameOf(id)}</span>
-                        <div className="flex shrink-0 gap-1" role="radiogroup" aria-label={`Superset for ${nameOf(id)}`}>
-                          {["", ...LETTERS].map((l) => (
-                            <button
-                              key={l || "none"}
-                              type="button"
-                              role="radio"
-                              aria-checked={(superset[id] ?? "") === l}
-                              onClick={() => setSuperset((s) => ({ ...s, [id]: l }))}
-                              className={`h-8 min-w-8 rounded-lg border px-2 text-xs font-bold ${
-                                (superset[id] ?? "") === l
-                                  ? l
-                                    ? "theme-fixed border-orange-600 bg-orange-600 text-zinc-950"
-                                    : "theme-fixed border-zinc-950 bg-zinc-950 text-white outline-2 outline-orange-600"
-                                  : "border-zinc-300 bg-white text-zinc-800"
-                              }`}
-                            >
-                              {l || "—"}
-                            </button>
-                          ))}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <ExercisePicker
-              key={current}
-              label="Exercises"
-              value=""
-              onChange={() => {}}
-              selected={picks[current]}
-              onSelectedChange={set(current)}
-              options={sideOptions}
-              initialPart={current === "warm_up" ? "warm_up" : "all"}
-            />
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            {step > 0 ? <button type="button" onClick={() => setStep(step - 1)} className={secondaryButton}>Back</button> : null}
-            <button type="button" onClick={() => setStep(step + 1)} className={primaryButton}>
-              Next: {STEPS[step + 1].title}
-            </button>
-          </div>
-        </section>
-      ) : (
+      {step === 0 ? (
         <section className="flex flex-col gap-4">
           <div>
-            <h3 className="display text-2xl text-zinc-950">Review {day || partsLabel || "the day"}</h3>
-            <p className="text-sm text-zinc-700">Add sets, reps, time or distance where you know them (all optional), then press Done.</p>
-          </div>
-          {total === 0 ? <p className="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-800">Nothing ticked yet. Go back to Opening stretch to start.</p> : null}
-          {ORDER.filter((slot) => picks[slot].length > 0).map((slot) => (
-            <div key={slot} className="flex flex-col gap-2">
-              <h4 className="border-b border-zinc-200 pb-1 text-xs font-bold uppercase tracking-wide text-orange-700">
-                {slot === "core" ? "Main workout · core" : PHASES[slot].en}
-              </h4>
-              {ordered(slot).map((id) => {
-                const d = dose(slot, id);
-                const field2 = "w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-base text-zinc-900";
+            <p className="text-sm font-semibold text-zinc-900">What are you training today?</p>
+            <p className="text-xs text-zinc-700">Tick one or more. From here on, only these exercises are shown.</p>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {TRAINABLE.map((k) => {
+                const on = parts.includes(k);
                 return (
-                  <div key={id} className="rounded-xl border border-zinc-200 bg-white p-2.5">
-                    <p className="text-sm font-semibold text-zinc-950">
-                      {(slot === "main" || slot === "core") && superset[id] ? <span className="theme-fixed mr-1.5 rounded bg-orange-600 px-1.5 text-xs font-bold text-zinc-950">{superset[id]}</span> : null}
-                      {nameOf(id)}
-                    </p>
-                    <div className="mt-1.5 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-                      {([
-                        ["sets", "Sets", "numeric"],
-                        ["reps", "Reps", "text"],
-                        ["durationMin", "Min", "decimal"],
-                        ["distanceM", "Metres", "numeric"],
-                        ["loadKg", "kg", "decimal"],
-                        ["restS", "Rest s", "numeric"],
-                      ] as const).map(([k, t, mode]) => (
-                        <label key={k} className="text-[11px] font-semibold text-zinc-700">
-                          {t}
-                          <input aria-label={`${t} for ${nameOf(id)}`} inputMode={mode} value={d[k]} onChange={(e) => setDose(slot, id, { [k]: e.target.value })} className={field2} />
-                        </label>
-                      ))}
-                    </div>
-                  </div>
+                  <button key={k} type="button" role="checkbox" aria-checked={on} onClick={() => togglePart(k)}
+                    className={`flex items-center gap-3 rounded-xl border-2 px-3 py-3 text-left text-sm font-bold ${on ? "border-orange-600 bg-orange-50 text-zinc-950" : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-950"}`}>
+                    <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border-2 text-sm ${on ? "theme-fixed border-orange-600 bg-orange-600 text-zinc-950" : "border-zinc-400 bg-white"}`}>{on ? "✓" : ""}</span>
+                    {BODY_PARTS[k].en}
+                  </button>
                 );
               })}
             </div>
-          ))}
-          {coreMissing ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950">No core exercise yet. Core is part of every day: add one in Main workout, or tick &lsquo;No core today&rsquo;.</p> : null}
-          {children}
-          {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p> : null}
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setStep(step - 1)} className={secondaryButton}>Back</button>
-            <button type="button" disabled={busy || total === 0} onClick={done} className={primaryButton}>
-              {busy ? "Saving…" : `Done — ${doneLabel} ${total} exercise${total === 1 ? "" : "s"}`}
-            </button>
+          </div>
+          <div className="max-w-sm">
+            <label htmlFor="day_label" className={label}>Name of the day</label>
+            <input id="day_label" value={day} onChange={(e) => setDay(e.target.value)} maxLength={40} placeholder={partsLabel ? `${partsLabel} day` : "e.g. Chest day"} className={field} />
+            <p className="mt-1 text-xs text-zinc-600">Leave empty to use {partsLabel ? `"${partsLabel} day"` : "the body parts you tick"}.</p>
           </div>
         </section>
-      )}
-      {error && current !== "review" ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p> : null}
+      ) : null}
+
+      {step === 1 ? (
+        <section className="flex flex-col gap-5">
+          {part("warm_up", "Warm-up exercises", "Tick each one and fill in sets and reps.", sideOptions, "warm_up")}
+          <details className="rounded-2xl border border-zinc-200 p-3" open={picks.stretch_start.length > 0}>
+            <summary className="cursor-pointer text-sm font-semibold text-zinc-900">Stretch before the warm-up (optional){picks.stretch_start.length ? ` · ${picks.stretch_start.length}` : ""}</summary>
+            <div className="mt-3">{part("stretch_start", "Opening stretch", "Gentle mobility to start.", sideOptions)}</div>
+          </details>
+        </section>
+      ) : null}
+
+      {step === 2 ? (
+        <section className="flex flex-col gap-5">
+          <p className="-mt-3 text-xs font-semibold text-orange-800">Showing only: {parts.map((k) => BODY_PARTS[k].en).join(", ")}</p>
+          {part("main", "Main exercises", "Tick each one, then fill in sets, reps, weight and rest. Give exercises done back to back the same superset letter.", mainOptions)}
+          <div className="rounded-2xl border-2 border-orange-600 p-3">
+            {part("core", "Core (every day) *", "At least one core exercise.", coreOptions)}
+            <label className="mt-2 flex items-center gap-2 text-sm text-zinc-800">
+              <input type="checkbox" checked={skipCore} onChange={(e) => setSkipCore(e.target.checked)} className="h-5 w-5 accent-orange-700" />
+              No core today
+            </label>
+          </div>
+        </section>
+      ) : null}
+
+      {step === 3 ? (
+        <section className="flex flex-col gap-5">
+          {part("cool_down", "Warm-down", "E.g. a 2 km easy run. Fill in distance or minutes.", sideOptions, "full_body")}
+          {part("stretch_end", "Final stretch", "Stretch the muscles you worked.", sideOptions)}
+          {children}
+          {forSession ? (
+            <fieldset className="flex flex-col gap-2">
+              <legend className={label}>When?</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {([["now", "Start now", "Begins straight away"], ["later", "Schedule for later", "Pick a date and time"]] as const).map(([k, t, h]) => (
+                  <label key={k} className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 px-3 py-3 ${when === k ? "border-orange-600 bg-orange-50" : "border-zinc-300 bg-white"}`}>
+                    <input type="radio" name="when" checked={when === k} onChange={() => setWhen(k)} className="mt-1 h-5 w-5 accent-orange-700" />
+                    <span><span className="block text-sm font-bold text-zinc-950">{t}</span><span className="block text-xs text-zinc-700">{h}</span></span>
+                  </label>
+                ))}
+              </div>
+              {when === "later" ? (
+                <div className="max-w-xs">
+                  <label htmlFor="schedule_at" className={label}>Date and time</label>
+                  <input id="schedule_at" type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} className={field} />
+                </div>
+              ) : null}
+              <p className="text-xs text-zinc-700">The session ends when you press End session, or by itself 2 hours after it starts.</p>
+            </fieldset>
+          ) : null}
+          <p className="text-sm text-zinc-800">
+            {total} exercise{total === 1 ? "" : "s"}: {picks.stretch_start.length + picks.warm_up.length} warm-up, {picks.main.length + picks.core.length} main, {picks.cool_down.length + picks.stretch_end.length} warm-down and stretch.
+          </p>
+        </section>
+      ) : null}
+
+      {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p> : null}
+      <div className="flex flex-wrap gap-2 border-t border-zinc-200 pt-4">
+        {step > 0 ? <button type="button" onClick={() => go(step - 1)} className={secondaryButton}>Back</button> : null}
+        {step < STEPS.length - 1 ? (
+          <button type="button" onClick={() => go(step + 1)} disabled={step === 0 && parts.length === 0} className={primaryButton}>
+            {step === 0 && parts.length === 0 ? "Tick a body part to continue" : nextLabel}
+          </button>
+        ) : (
+          <button type="button" disabled={busy || total === 0} onClick={done} className={primaryButton}>
+            {busy ? "Saving…" : forSession ? (when === "later" ? "Schedule workout" : "Start working out") : "Save the day"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

@@ -3,8 +3,8 @@ export const PHASES = {
   stretch_start: { en: "Opening stretch", sw: "Kunyoosha mwanzo", hint: "Gentle mobility to start" },
   warm_up: { en: "Warm-up", sw: "Kupasha mwili joto", hint: "Raise heart rate and body temperature" },
   main: { en: "Main workout", sw: "Mazoezi makuu", hint: "The training for the day" },
-  cool_down: { en: "Cool-down", sw: "Kupoza mwili", hint: "Bring the heart rate back down" },
-  stretch_end: { en: "Closing stretch", sw: "Kunyoosha mwisho", hint: "Stretch the muscles worked" },
+  cool_down: { en: "Warm-down", sw: "Kupoza mwili", hint: "Bring the heart rate back down" },
+  stretch_end: { en: "Final stretch", sw: "Kunyoosha mwisho", hint: "Stretch the muscles worked" },
 } as const;
 
 export type Phase = keyof typeof PHASES;

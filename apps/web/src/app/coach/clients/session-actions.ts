@@ -97,6 +97,8 @@ export async function startBuiltSession(input: {
   appointmentId?: string;
   bodyParts: BodyPart[];
   items: DayItemInput[];
+  /** ISO time to schedule the session for; null or missing starts it now. */
+  scheduleAt?: string | null;
 }): Promise<FormState> {
   await requireCoach();
   const readiness = await getReadiness(input.clientId);
@@ -119,6 +121,13 @@ export async function startBuiltSession(input: {
   const { data: found } = await supabase.from("exercises").select("id").in("id", [...new Set(items.map((i) => i.exerciseId))]);
   if ((found ?? []).length !== new Set(items.map((i) => i.exerciseId)).size) return { error: "One of the exercises could not be found. Reload the page and try again." };
 
+  let scheduledAt: string | null = null;
+  if (input.scheduleAt) {
+    const t = new Date(input.scheduleAt);
+    const ahead = t.getTime() - Date.now();
+    if (Number.isNaN(t.getTime()) || ahead < -5 * 60_000 || ahead > 90 * 86_400_000) return { error: "Choose a time in the next 90 days." };
+    scheduledAt = t.toISOString();
+  }
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   const { error } = await supabase.from("sessions").insert({
@@ -127,8 +136,8 @@ export async function startBuiltSession(input: {
     programme_id: null,
     day_label: dayLabel,
     body_parts: bodyParts,
-    scheduled_at: now,
-    started_at: now,
+    scheduled_at: scheduledAt ?? now,
+    started_at: scheduledAt ? null : now,
     status: "planned",
     coach_presence: ["in_person", "remote", "client_led"].includes(input.presence) ? input.presence : "in_person",
     environment: ["gym", "home", "outdoor"].includes(input.environment) ? input.environment : null,
@@ -152,10 +161,25 @@ export async function startBuiltSession(input: {
     await supabase.from("sessions").delete().eq("id", id);
     return { error: "Today's exercises could not be saved. Please try again." };
   }
-  if (input.appointmentId) {
+  if (input.appointmentId && !scheduledAt) {
     await supabase.from("appointments").update({ session_id: id, status: "completed" }).eq("id", input.appointmentId).eq("client_id", input.clientId);
   }
-  redirect(`/coach/clients/${input.clientId}/sessions/${id}`);
+  redirect(scheduledAt ? `/coach/clients/${input.clientId}/sessions?scheduled=${id}` : `/coach/clients/${input.clientId}/sessions/${id}`);
+}
+
+/** Starts a scheduled session now; the 2-hour limit counts from here. */
+export async function beginScheduledSession(form: FormData) {
+  await requireCoach();
+  const sessionId = text(form.get("session_id"), 40);
+  const supabase = await createClient();
+  const { data: session } = await supabase.from("sessions").select("id, client_id, started_at, completed_at").eq("id", sessionId ?? "").maybeSingle();
+  if (!session) return;
+  if (!session.started_at && !session.completed_at) {
+    const readiness = await getReadiness(session.client_id);
+    if (!readiness.readyToTrain) redirect(`/coach/clients/${session.client_id}/sessions/${session.id}?blocked=1`);
+    await supabase.from("sessions").update({ started_at: new Date().toISOString() }).eq("id", session.id).is("started_at", null);
+  }
+  redirect(`/coach/clients/${session.client_id}/sessions/${session.id}`);
 }
 
 export interface SetInput {
@@ -195,9 +219,12 @@ const inRange = (v: number | null, lo: number, hi: number) => v === null || (Num
 export async function saveSession(input: SessionInput): Promise<{ error?: string }> {
   await requireCoach();
   const supabase = await createClient();
-  const { data: session } = await supabase.from("sessions").select("id, client_id, completed_at").eq("id", input.sessionId).maybeSingle();
+  await supabase.rpc("end_overdue_sessions");
+  const { data: session } = await supabase.from("sessions").select("id, client_id, started_at, completed_at, ended_automatically").eq("id", input.sessionId).maybeSingle();
   if (!session) return { error: "Session not found." };
+  if (session.ended_automatically) return { error: "This session ended by itself 2 hours after it started. Reload the page to see it." };
   if (session.completed_at) return { error: "This session is already finished." };
+  if (!session.started_at) return { error: "Start the session first." };
   if (!inRange(input.readiness, 1, 5) || !inRange(input.sessionRpe, 1, 10) || !inRange(input.durationMin, 1, 600)) {
     return { error: "Check readiness (1–5), session RPE (1–10) and duration (minutes)." };
   }
