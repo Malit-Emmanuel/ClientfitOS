@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { BODY_PARTS, groupByBodyPart, isBodyPart } from "@/lib/exercise-groups";
+import { BODY_PARTS, filterExercises, groupByBodyPart, isBodyPart } from "@/lib/exercise-groups";
+import { ExerciseSearch } from "./ExerciseSearch";
 import { setPublished } from "./actions";
 
 const CATEGORIES: Record<string, string> = {
@@ -20,9 +22,9 @@ const ENVIRONMENTS = ["gym", "home", "outdoor"] as const;
 export default async function ExercisesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ part?: string; env?: string; lang?: string }>;
+  searchParams: Promise<{ part?: string; env?: string; lang?: string; q?: string }>;
 }) {
-  const { part, env, lang } = await searchParams;
+  const { part, env, lang, q } = await searchParams;
   const sw = lang === "sw";
   const supabase = await createClient();
   let query = supabase
@@ -31,11 +33,19 @@ export default async function ExercisesPage({
     .order("code");
   if (isBodyPart(part)) query = query.eq("body_part", part);
   if (env && (ENVIRONMENTS as readonly string[]).includes(env)) query = query.contains("environments", [env]);
-  const { data: exercises, error } = await query;
+  const { data: found, error } = await query;
+  // Type-to-search: every word must appear in the code, names, target or muscles.
+  const exercises = found
+    ? filterExercises(
+        found.map((x) => ({ ...x, label: `${x.code ?? ""} ${x.name_en}`, group: x.body_part, search: [x.name_sw, x.target, ...(x.muscles ?? [])].filter(Boolean).join(" ") })),
+        q ?? "",
+        "all",
+      )
+    : null;
 
   const link = (next: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const merged = { part, env, lang, ...next };
+    const merged = { part, env, lang, q, ...next };
     Object.entries(merged).forEach(([k, v]) => v && p.set(k, v));
     const s = p.toString();
     return `/coach/exercises${s ? `?${s}` : ""}`;
@@ -60,6 +70,10 @@ export default async function ExercisesPage({
         </div>
       </div>
 
+      <Suspense fallback={null}>
+        <ExerciseSearch />
+      </Suspense>
+
       <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filter by body part">
         <Link href={link({ part: undefined })} className={chip(!part)}>All</Link>
         {Object.entries(BODY_PARTS).map(([key, label]) => (
@@ -78,6 +92,9 @@ export default async function ExercisesPage({
         {exercises?.length ?? 0} exercises · {exercises?.filter((x) => !x.is_published).length ?? 0} drafts. Drafts can&apos;t be added to programmes until you publish them.
       </p>
 
+      {q && exercises?.length === 0 ? (
+        <p className="rounded-2xl bg-zinc-100 p-4 text-sm text-zinc-800">No exercise matches &ldquo;{q}&rdquo;{isBodyPart(part) ? " in this body part" : ""}. Try fewer letters, or tap All.</p>
+      ) : null}
       {groupByBodyPart(exercises ?? []).map((group) => (
       <section key={group.key} className="flex flex-col gap-3">
       <h2 className="display border-b-2 border-zinc-950 pb-1 text-xl text-zinc-950 lg:text-2xl">

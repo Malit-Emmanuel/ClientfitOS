@@ -13,7 +13,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     supabase.from("clients").select("preferred_name").eq("id", id).maybeSingle(),
     supabase.from("sessions").select("*").eq("id", sid).eq("client_id", id).maybeSingle(),
     supabase.from("set_logs").select("*").eq("session_id", sid).order("created_at").order("set_number"),
-    supabase.from("exercises").select("id, code, name_en, name_sw, cues_en, safety_notes").order("code"),
+    supabase.from("exercises").select("id, code, name_en, name_sw, body_part, muscles, target, cues_en, safety_notes").order("code"),
   ]);
   if (!client || !session) notFound();
   const exName = new Map((exercises ?? []).map((e) => [e.id, e.name_en]));
@@ -82,7 +82,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           substitutedFrom: s.substituted_from,
           notes: s.notes,
         }))}
-        exercises={(exercises ?? []).map((e) => ({ id: e.id, label: `${e.code ?? ""} ${e.name_en}`.trim(), cue: e.cues_en, safety: e.safety_notes }))}
+        exercises={(exercises ?? []).map((e) => ({ id: e.id, label: `${e.code ?? ""} ${e.name_en}`.trim(), group: e.body_part ?? null, search: [e.name_sw, e.target, ...(e.muscles ?? [])].filter(Boolean).join(" "), cue: e.cues_en, safety: e.safety_notes }))}
       />
     </div>
   );

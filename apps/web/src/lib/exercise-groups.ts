@@ -21,3 +21,20 @@ export function groupByBodyPart<T extends { body_part?: string | null }>(items: 
   groups.push({ key: "none", items: items.filter((i) => !isBodyPart(i.body_part)) });
   return groups.filter((g) => g.items.length > 0);
 }
+
+/** Lower-case, accent-free text for forgiving search ("Prés" matches "press"). */
+export const normalise = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+/**
+ * Exercises matching a typed search and an optional body part. Every typed word must appear somewhere
+ * in the name, code, Kiswahili name or muscles, so "db press" finds "Dumbbell bench press" via "DB" codes or words.
+ */
+export function filterExercises<T extends { label: string; group: string | null; search?: string }>(items: T[], query: string, part: BodyPart | "all"): T[] {
+  const words = normalise(query).split(/\s+/).filter(Boolean);
+  return items.filter((i) => {
+    if (part !== "all" && i.group !== part) return false;
+    if (words.length === 0) return true;
+    const hay = normalise(`${i.label} ${i.search ?? ""}`);
+    return words.every((w) => hay.includes(w));
+  });
+}

@@ -4,8 +4,9 @@ import { useMemo, useState } from "react";
 import type { SetStatus } from "@/lib/sessions";
 import { saveSession, skipSession, stopForRedFlag, type SetInput } from "@/app/coach/clients/session-actions";
 import { field, label, primaryButton, secondaryButton } from "@/components/ui";
+import { ExercisePicker } from "@/components/ExercisePicker";
 
-interface ExerciseOpt { id: string; label: string; cue: string | null; safety: string | null }
+interface ExerciseOpt { id: string; label: string; group: string | null; search: string; cue: string | null; safety: string | null }
 interface SessionState { id: string; readiness: number | null; sessionRpe: number | null; durationMin: number | null; painReported: boolean; coachNotes: string | null; clientFeedback: string | null }
 
 const numOrNull = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
@@ -24,6 +25,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [addEx, setAddEx] = useState("");
+  const [swapping, setSwapping] = useState<string | null>(null);
   const [showStop, setShowStop] = useState(false);
   const exMap = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const order = [...new Set(sets.map((s) => s.exerciseId))];
@@ -105,11 +107,21 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
                 {ex?.cue ? <p className="text-xs text-zinc-700">{ex.cue}</p> : null}
                 {ex?.safety ? <p className="text-xs text-amber-900">Safety: {ex.safety}</p> : null}
               </div>
-              <select aria-label="Substitute exercise" value="" onChange={(e) => e.target.value && substitute(exId, e.target.value)} className="rounded-lg border border-zinc-300 px-2 py-1 text-xs">
-                <option value="">Swap exercise…</option>
-                {exercises.filter((e) => e.id !== exId).map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
-              </select>
+              <button type="button" onClick={() => setSwapping(swapping === exId ? null : exId)} className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-semibold text-zinc-800 hover:border-zinc-950">
+                {swapping === exId ? "Cancel swap" : "Swap exercise"}
+              </button>
             </div>
+            {swapping === exId ? (
+              <div className="mt-2">
+                <ExercisePicker
+                  compact
+                  label="Swap to"
+                  value=""
+                  onChange={(to) => { substitute(exId, to); setSwapping(null); }}
+                  options={exercises.filter((e) => e.id !== exId)}
+                />
+              </div>
+            ) : null}
             <div className="mt-2 flex flex-col gap-2">
               {rows.map(({ s, i }) => (
                 <div key={s.id ?? `new-${i}`} className={`grid grid-cols-[2.5rem_1fr_1fr_1fr] items-center gap-2 rounded-lg border p-2 sm:grid-cols-[3rem_1fr_1fr_1fr_auto] ${STATUS_STYLE[s.status]}`}>
@@ -130,15 +142,11 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
         );
       })}
 
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="flex-1">
-          <label htmlFor="add_exercise" className={label}>Add another exercise</label>
-          <select id="add_exercise" value={addEx} onChange={(e) => setAddEx(e.target.value)} className={field}>
-            <option value="">Choose…</option>
-            {exercises.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
-          </select>
-        </div>
-        <button type="button" disabled={!addEx} onClick={() => { addSet(addEx); setAddEx(""); }} className={secondaryButton}>Add</button>
+      <div className="flex flex-col gap-2">
+        <ExercisePicker compact label="Add another exercise" value={addEx} onChange={setAddEx} options={exercises} />
+        <button type="button" disabled={!addEx} onClick={() => { addSet(addEx); setAddEx(""); }} className={`${secondaryButton} self-start`}>
+          {addEx ? "Add to this session" : "Choose an exercise first"}
+        </button>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
