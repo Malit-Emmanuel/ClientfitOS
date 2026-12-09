@@ -1,5 +1,6 @@
 "use client";
 import { useId, useMemo, useState } from "react";
+import { BodyMap, bestView } from "@/components/BodyMap";
 import { BODY_PARTS, BODY_PART_KEYS, filterExercises, groupByBodyPart, type BodyPart } from "@/lib/exercise-groups";
 
 export interface PickerOption {
@@ -139,7 +140,8 @@ export function ExercisePicker({
             ) : (
               groups.map((g) => (
                 <div key={g.key}>
-                  <p className="sticky top-0 z-10 bg-white px-2 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-orange-700">
+                  <p className="sticky top-0 z-10 flex items-center gap-2 bg-white px-2 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-orange-700">
+                    {g.key === "none" ? null : <BodyMap parts={[g.key]} view={bestView(g.key)} className="h-8 w-auto shrink-0" label="" />}
                     {g.key === "none" ? "Not grouped yet" : BODY_PARTS[g.key].en} · {g.items.length}
                   </p>
                   {g.items.map((o) => (

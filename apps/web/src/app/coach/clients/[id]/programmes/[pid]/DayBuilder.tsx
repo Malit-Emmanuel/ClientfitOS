@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { ExercisePicker, type PickerOption } from "@/components/ExercisePicker";
+import { BodyMap, bestView } from "@/components/BodyMap";
 import { field, label, primaryButton, secondaryButton } from "@/components/ui";
 import { BODY_PARTS, BODY_PART_KEYS, type BodyPart } from "@/lib/exercise-groups";
 import { PHASES, orderBySuperset, type Phase } from "@/lib/phases";
@@ -80,6 +81,7 @@ export function DayBuilder({
   const partsLabel = parts.map((k) => BODY_PARTS[k].en.split(" ")[0]).join(" + ");
   const dayName = day.trim() || (partsLabel ? `${partsLabel} day` : "");
   const nameOf = (id: string) => options.find((o) => o.id === id)?.label ?? "Exercise";
+  const groupOf = (id: string) => options.find((o) => o.id === id)?.group ?? null;
   const set = (slot: Slot) => (ids: string[]) => setPicks((p) => ({ ...p, [slot]: ids }));
   const ordered = (slot: Slot) => (slot === "main" || slot === "core" ? orderBySuperset(picks[slot], (id) => superset[id] ?? "") : picks[slot]);
   const total = ORDER.reduce((n, s) => n + picks[s].length, 0);
@@ -149,7 +151,10 @@ export function DayBuilder({
           return (
             <li key={id} className="rounded-xl border-2 border-orange-600 bg-white p-2.5">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-bold text-zinc-950">{nameOf(id)}</p>
+                <div className="flex items-center gap-2">
+                  {groupOf(id) ? <BodyMap parts={[groupOf(id)!]} view={bestView(groupOf(id) as BodyPart)} className="h-10 w-auto shrink-0" label="" /> : null}
+                  <p className="text-sm font-bold text-zinc-950">{nameOf(id)}</p>
+                </div>
                 <button type="button" onClick={() => set(slot)(picks[slot].filter((x) => x !== id))} aria-label={`Remove ${nameOf(id)}`} className="-mr-1 -mt-1 h-8 w-8 shrink-0 rounded-full text-lg leading-none text-zinc-700 hover:bg-zinc-100">×</button>
               </div>
               <div className={`mt-1.5 grid gap-1.5 ${fields.length === 4 ? "grid-cols-4" : "grid-cols-3"} ${paired ? "sm:grid-cols-5" : ""}`}>
@@ -201,6 +206,15 @@ export function DayBuilder({
       {step === 0 ? (
         <section className="flex flex-col gap-4">
           <div>
+            {parts.length ? (
+              <div className="theme-fixed mb-3 flex items-center gap-4 rounded-2xl bg-zinc-950 p-3 text-white">
+                <BodyMap parts={parts} className="h-32 w-auto shrink-0 sm:h-40" />
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-orange-500">Today you train</p>
+                  <p className="display text-2xl leading-tight">{parts.map((k) => BODY_PARTS[k].en).join(" + ")}</p>
+                </div>
+              </div>
+            ) : null}
             <p className="text-sm font-semibold text-zinc-900">What are you training today?</p>
             <p className="text-xs text-zinc-700">Tick one or more. From here on, only these exercises are shown.</p>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -208,9 +222,12 @@ export function DayBuilder({
                 const on = parts.includes(k);
                 return (
                   <button key={k} type="button" role="checkbox" aria-checked={on} onClick={() => togglePart(k)}
-                    className={`flex items-center gap-3 rounded-xl border-2 px-3 py-3 text-left text-sm font-bold ${on ? "border-orange-600 bg-orange-50 text-zinc-950" : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-950"}`}>
-                    <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border-2 text-sm ${on ? "theme-fixed border-orange-600 bg-orange-600 text-zinc-950" : "border-zinc-400 bg-white"}`}>{on ? "✓" : ""}</span>
-                    {BODY_PARTS[k].en}
+                    className={`flex flex-col items-stretch gap-2 rounded-xl border-2 px-2.5 pb-2.5 pt-2 text-left text-sm font-bold ${on ? "border-orange-600 bg-orange-50 text-zinc-950" : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-950"}`}>
+                    <BodyMap parts={on || parts.length === 0 ? [k] : []} view={bestView(k)} className="mx-auto h-24 w-auto" label="" />
+                    <span className="flex items-center gap-2">
+                      <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border-2 text-sm ${on ? "theme-fixed border-orange-600 bg-orange-600 text-zinc-950" : "border-zinc-400 bg-white"}`}>{on ? "✓" : ""}</span>
+                      {BODY_PARTS[k].en}
+                    </span>
                   </button>
                 );
               })}
@@ -236,7 +253,10 @@ export function DayBuilder({
 
       {step === 2 ? (
         <section className="flex flex-col gap-5">
-          <p className="-mt-3 text-xs font-semibold text-orange-800">Showing only: {parts.map((k) => BODY_PARTS[k].en).join(", ")}</p>
+          <div className="-mt-3 flex items-center gap-3">
+            <BodyMap parts={parts} className="h-20 w-auto shrink-0" />
+            <p className="text-xs font-semibold text-orange-800">Showing only: {parts.map((k) => BODY_PARTS[k].en).join(", ")}</p>
+          </div>
           {part("main", "Main exercises", "Tick each one, then fill in sets, reps, weight and rest. Give exercises done back to back the same superset letter.", mainOptions)}
           <div className="rounded-2xl border-2 border-orange-600 p-3">
             {part("core", "Core (every day) *", "At least one core exercise.", coreOptions)}

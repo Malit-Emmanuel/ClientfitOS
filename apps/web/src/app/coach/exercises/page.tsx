@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { BODY_PARTS, filterExercises, groupByBodyPart, isBodyPart } from "@/lib/exercise-groups";
 import { ExerciseSearch } from "./ExerciseSearch";
+import { BodyMap } from "@/components/BodyMap";
 import { setPublished } from "./actions";
 
 const CATEGORIES: Record<string, string> = {
@@ -97,7 +98,8 @@ export default async function ExercisesPage({
       ) : null}
       {groupByBodyPart(exercises ?? []).map((group) => (
       <section key={group.key} className="flex flex-col gap-3">
-      <h2 className="display border-b-2 border-zinc-950 pb-1 text-xl text-zinc-950 lg:text-2xl">
+      <h2 className="display flex items-end gap-3 border-b-2 border-zinc-950 pb-1 text-xl text-zinc-950 lg:text-2xl">
+        {group.key === "none" ? null : <BodyMap parts={[group.key]} className="h-16 w-auto shrink-0" />}
         {group.key === "none" ? "Not grouped yet" : sw ? BODY_PARTS[group.key].sw : BODY_PARTS[group.key].en}
         <span className="ml-2 font-sans text-sm font-semibold text-orange-700">{group.items.length}</span>
       </h2>
