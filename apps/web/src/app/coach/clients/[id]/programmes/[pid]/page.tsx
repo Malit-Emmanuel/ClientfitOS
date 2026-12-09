@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { card, secondaryButton } from "@/components/ui";
 import { archiveProgramme, createNewVersion, removeProgrammeItem } from "@/app/coach/clients/programme-actions";
 import { AddItemForm, type ExerciseOption } from "./AddItemForm";
+import { DayBuilder } from "./DayBuilder";
 import { ActivateButton } from "./ActivateButton";
 import { PHASES, byPhaseThenPosition, groupByPhase, isPhase } from "@/lib/phases";
 
@@ -108,7 +109,7 @@ export default async function ProgrammePage({
                   return (
                     <li key={i.id} className="flex flex-wrap items-start justify-between gap-3 py-2 text-sm">
                       <div>
-                        <p className="font-medium text-zinc-900">{ex?.name_en ?? "Exercise"} <span className="text-zinc-600">{ex?.name_sw ? `· ${ex.name_sw}` : ""}</span></p>
+                        <p className="font-medium text-zinc-900">{i.superset ? <span className="theme-fixed mr-1.5 rounded bg-orange-600 px-1.5 text-xs font-bold text-zinc-950" title="Superset: done back to back with the other exercises marked with this letter">{i.superset}</span> : null}{ex?.name_en ?? "Exercise"} <span className="text-zinc-600">{ex?.name_sw ? `· ${ex.name_sw}` : ""}</span></p>
                         <p className="text-zinc-800">{dose}</p>
                         {i.notes ? <p className="text-zinc-700">{i.notes}</p> : null}
                         {ex?.safety_notes ? <p className="text-xs text-amber-900">Safety: {ex.safety_notes}</p> : null}
@@ -132,7 +133,7 @@ export default async function ProgrammePage({
       {isDraft ? (
         <section className={card}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="display text-xl text-zinc-950 lg:text-2xl">Add an exercise</h2>
+            <h2 className="display text-xl text-zinc-950 lg:text-2xl">Build a day</h2>
             {env ? (
               <Link href={`?${new URLSearchParams({ ...(day ? { day } : {}), ...(all === "1" ? {} : { all: "1" }) })}`} className="text-sm text-orange-800 underline">
                 {all === "1" ? "Show only exercises that fit" : "Show all exercises"}
@@ -145,7 +146,11 @@ export default async function ProgrammePage({
               {!equipmentFor.has(env) ? " No equipment recorded for this place yet — only bodyweight exercises will fit." : ""}
             </p>
           ) : null}
-          <AddItemForm programmeId={p.id} options={options} defaultDay={day ?? days[days.length - 1] ?? "Day A"} defaultPhase={isPhase(phase) ? phase : "main"} />
+          <DayBuilder programmeId={p.id} options={options} defaultDay={day ?? (days.length ? "" : "Day A")} />
+          <details className="mt-5 border-t border-zinc-200 pt-3">
+            <summary className="cursor-pointer text-sm font-semibold text-orange-800">Add to an existing day instead (one part at a time)</summary>
+            <AddItemForm programmeId={p.id} options={options} defaultDay={day ?? days[days.length - 1] ?? "Day A"} defaultPhase={isPhase(phase) ? phase : "main"} />
+          </details>
         </section>
       ) : null}
 

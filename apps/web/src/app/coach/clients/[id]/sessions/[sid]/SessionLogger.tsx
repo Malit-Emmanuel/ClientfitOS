@@ -111,7 +111,10 @@ export function SessionLogger({ clientId, session, initialSets, exercises }: { c
           <section key={exId} className="rounded-xl border border-zinc-200 bg-white p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h2 className="font-semibold text-zinc-900">{ex?.label ?? "Exercise"}</h2>
+                <h2 className="font-semibold text-zinc-900">
+                  {rows[0]?.s.superset ? <span className="theme-fixed mr-1.5 rounded bg-orange-600 px-1.5 text-xs font-bold text-zinc-950" title="Superset">{rows[0].s.superset}</span> : null}
+                  {ex?.label ?? "Exercise"}
+                </h2>
                 {firstSub ? <p className="text-xs text-amber-900">Instead of {exMap.get(firstSub)?.label}</p> : null}
                 {ex?.cue ? <p className="text-xs text-zinc-700">{ex.cue}</p> : null}
                 {ex?.safety ? <p className="text-xs text-amber-900">Safety: {ex.safety}</p> : null}

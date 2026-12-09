@@ -123,6 +123,65 @@ export async function addProgrammeItem(_prev: FormState, form: FormData): Promis
   redirect(`/coach/clients/${p.client_id}/programmes/${p.id}?day=${encodeURIComponent(dayLabel)}&phase=${phase}`);
 }
 
+export interface DayItemInput {
+  exerciseId: string;
+  phase: string;
+  superset: string | null;
+  sets: number | null;
+  reps: string | null;
+  durationMin: number | null;
+  distanceM: number | null;
+  loadKg: number | null;
+  restS: number | null;
+}
+
+const okNum = (v: number | null, lo: number, hi: number, whole = false) => v === null || (Number.isFinite(v) && v >= lo && v <= hi && (!whole || Number.isInteger(v)));
+
+/** Saves a whole day built step by step (stretch, warm-up, main with supersets, cool-down, stretch). */
+export async function saveDay(input: { programmeId: string; dayLabel: string; items: DayItemInput[] }): Promise<FormState> {
+  await requireCoach();
+  const { supabase, p } = await loadDraft(input.programmeId);
+  if (!p) return { error: "Programme not found." };
+  if (p.status !== "draft") return { error: "Only draft programmes can be edited. Create a new version instead." };
+  const dayLabel = input.dayLabel.trim().slice(0, 40);
+  if (!dayLabel) return { error: "Name the day first." };
+  const items = input.items.slice(0, 60);
+  if (items.length === 0) return { error: "Tick at least one exercise." };
+  for (const it of items) {
+    if (!isPhase(it.phase)) return { error: "Unknown part of the day." };
+    if (it.superset !== null && !/^[A-E]$/.test(it.superset)) return { error: "Supersets use the letters A to E." };
+    if (!okNum(it.sets, 1, 20, true) || !okNum(it.durationMin, 0, 300) || !okNum(it.distanceM, 1, 100000, true) || !okNum(it.loadKg, 0, 500) || !okNum(it.restS, 0, 900, true)) {
+      return { error: "Check the numbers: sets 1–20, minutes up to 300, rest 0–900 s, load up to 500 kg." };
+    }
+  }
+  const { data: last } = await supabase
+    .from("programme_items")
+    .select("position")
+    .eq("programme_id", p.id)
+    .eq("day_label", dayLabel)
+    .order("position", { ascending: false })
+    .limit(1);
+  const start = last?.[0]?.position ?? 0;
+  const { error } = await supabase.from("programme_items").insert(
+    items.map((it, i) => ({
+      programme_id: p.id,
+      day_label: dayLabel,
+      phase: it.phase,
+      superset: it.superset,
+      position: start + i + 1,
+      exercise_id: it.exerciseId,
+      sets: it.sets,
+      reps: it.reps?.slice(0, 20) ?? null,
+      duration_s: it.durationMin === null ? null : Math.round(it.durationMin * 60),
+      distance_m: it.distanceM,
+      load_kg: it.loadKg,
+      rest_s: it.restS,
+    })),
+  );
+  if (error) return { error: "The day could not be saved." };
+  redirect(`/coach/clients/${p.client_id}/programmes/${p.id}?day=${encodeURIComponent(dayLabel)}`);
+}
+
 export async function removeProgrammeItem(form: FormData) {
   await requireCoach();
   const itemId = text(form.get("item_id"), 40);

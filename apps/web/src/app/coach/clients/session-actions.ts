@@ -51,7 +51,7 @@ export async function startSession(_prev: FormState, form: FormData): Promise<Fo
   if (programmeId && dayLabel) {
     const { data: items } = await supabase
       .from("programme_items")
-      .select("exercise_id, sets, reps, load_kg, phase, position")
+      .select("exercise_id, sets, reps, load_kg, phase, superset, position")
       .eq("programme_id", programmeId)
       .eq("day_label", dayLabel)
       .order("position");
@@ -64,6 +64,7 @@ export async function startSession(_prev: FormState, form: FormData): Promise<Fo
         planned_reps: it.reps,
         planned_load_kg: it.load_kg,
         phase: phaseOf(it.phase),
+        superset: it.superset,
         status: "planned" as const,
       })),
     );
@@ -88,6 +89,8 @@ export interface SetInput {
   notes: string | null;
   /** Part of the day (warm-up, main workout…). */
   phase?: string;
+  /** Superset letter shared with exercises done back to back. */
+  superset?: string | null;
 }
 
 export interface SessionInput {
@@ -144,6 +147,7 @@ export async function saveSession(input: SessionInput): Promise<{ error?: string
     substituted_from: s.substitutedFrom,
     notes: s.notes?.slice(0, 300) ?? null,
     phase: phaseOf(s.phase),
+    superset: s.superset && /^[A-Z]$/.test(s.superset) ? s.superset : null,
   }));
   const updates = rows.filter((r) => "id" in r);
   const inserts = rows.filter((r) => !("id" in r));

@@ -21,3 +21,14 @@ export function byPhaseThenPosition<T extends { phase?: string | null; position?
 export function groupByPhase<T extends { phase?: string | null }>(items: T[]): { phase: Phase; items: T[] }[] {
   return PHASE_KEYS.map((phase) => ({ phase, items: items.filter((i) => phaseOf(i.phase) === phase) })).filter((g) => g.items.length > 0);
 }
+
+/** Keeps superset partners together: each letter's exercises follow the first one ticked with that letter. */
+export function orderBySuperset(ids: string[], letterOf: (id: string) => string): string[] {
+  const out: string[] = [];
+  for (const id of ids) {
+    if (out.includes(id)) continue;
+    const l = letterOf(id);
+    out.push(...(l ? ids.filter((x) => letterOf(x) === l) : [id]));
+  }
+  return out;
+}
