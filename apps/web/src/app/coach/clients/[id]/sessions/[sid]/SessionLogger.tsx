@@ -87,7 +87,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
 
   return (
     <div className="flex flex-col gap-4">
-      {startedAt ? <SessionTimer sessionId={meta.id} startedAt={startedAt} initialExtraMin={extraMin} busy={busy} onTimeUp={() => save(true, true)} /> : null}
+      {startedAt ? <SessionTimer sessionId={meta.id} startedAt={startedAt} initialExtraMin={extraMin} busy={busy} onTimeUp={() => save(true, true)} onFinish={() => (unmarked ? setConfirmEnd(true) : save(true))} /> : null}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
           <label htmlFor="readiness" className={label}>Readiness (1–5)</label>
@@ -212,7 +212,7 @@ export function SessionLogger({ clientId, session, initialSets, exercises, bodyP
         <button type="button" disabled={busy} onClick={() => (unmarked ? setConfirmEnd(true) : save(true))} className={primaryButton}>End session</button>
       </div>
       {confirmEnd ? (
-        <div role="alertdialog" aria-label="End session" className="flex flex-col gap-2 rounded-xl border-2 border-orange-600 p-3">
+        <div role="alertdialog" aria-label="End session" className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md flex-col gap-2 rounded-xl border-2 border-orange-600 bg-white p-3 shadow-xl">
           <p className="text-sm text-zinc-900">{unmarked} set{unmarked === 1 ? " is" : "s are"} not marked yet. End the session anyway? {unmarked === 1 ? "It" : "They"} will be saved as skipped.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={busy} onClick={() => save(true, true)} className={primaryButton}>End session anyway</button>

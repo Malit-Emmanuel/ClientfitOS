@@ -38,12 +38,14 @@ function beep() {
  * Countdown from 2 hours. At 0 it asks whether to stop: no answer in 2 minutes ends the session;
  * otherwise up to 30 extra minutes can be added once, and the session ends when they run out.
  */
-export function SessionTimer({ sessionId, startedAt, initialExtraMin, onTimeUp, busy }: {
+export function SessionTimer({ sessionId, startedAt, initialExtraMin, onTimeUp, onFinish, busy }: {
   sessionId: string;
   startedAt: string;
   initialExtraMin: number;
   /** Saves the sets logged so far and ends the session. */
   onTimeUp: () => void;
+  /** "Finished early" button: the client can stop whenever they are done. */
+  onFinish: () => void;
   busy: boolean;
 }) {
   const [now, setNow] = useState(() => Date.now());
@@ -98,9 +100,10 @@ export function SessionTimer({ sessionId, startedAt, initialExtraMin, onTimeUp, 
           <p className="text-[11px] font-bold uppercase tracking-wide opacity-80">{over ? "Time is up" : asking ? "2 hours are up" : extra > 0 ? `Extra time (+${extra} min)` : "Time left"}</p>
           <p className="display text-4xl leading-none tabular-nums">{asking ? clock(answerLeft) : clock(left)}</p>
         </div>
-        <p className="max-w-[12rem] text-right text-xs opacity-80">
-          {extra > 0 ? "The session ends when extra time runs out." : "2 hours, with up to 30 extra minutes if needed."}
-        </p>
+        <div className="flex flex-col items-end gap-1 text-right">
+          <button type="button" disabled={busy || over} onClick={onFinish} className="rounded-full border-2 border-current px-3 py-1.5 text-xs font-bold uppercase tracking-wide hover:opacity-80 disabled:opacity-50">Finished? End now</button>
+          <p className="max-w-[12rem] text-[11px] opacity-80">{extra > 0 ? "Ends when extra time runs out." : "Stop any time within 2 hours."}</p>
+        </div>
       </div>
 
       {asking && !over ? (
