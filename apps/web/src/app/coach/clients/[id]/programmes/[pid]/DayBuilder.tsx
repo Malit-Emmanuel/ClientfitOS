@@ -5,6 +5,7 @@ import { BodyMap, bestView } from "@/components/BodyMap";
 import { field, label, primaryButton, secondaryButton } from "@/components/ui";
 import { BODY_PARTS, BODY_PART_KEYS, type BodyPart } from "@/lib/exercise-groups";
 import { PHASES, orderBySuperset, type Phase } from "@/lib/phases";
+import { parseDose, type DoseField } from "@/lib/dose";
 import type { DayItemInput } from "@/app/coach/clients/programme-actions";
 import type { ExerciseOption } from "./AddItemForm";
 
@@ -15,6 +16,8 @@ const EMPTY: Dose = { sets: "", reps: "", durationMin: "", distanceM: "", loadKg
 const LETTERS = ["A", "B", "C", "D", "E"];
 const TRAINABLE = BODY_PART_KEYS.filter((k) => k !== "warm_up");
 const ORDER: Slot[] = ["stretch_start", "warm_up", "main", "core", "cool_down", "stretch_end"];
+/** The page each part of the day is chosen on. */
+const STEP_OF: Record<Slot, number> = { stretch_start: 1, warm_up: 1, main: 2, core: 2, cool_down: 3, stretch_end: 3 };
 
 /** The numbers asked for in each part of the day, with example placeholders. */
 const FIELDS: Record<Slot, [DoseKey, string, string, "numeric" | "decimal" | "text"][]> = {
@@ -115,23 +118,35 @@ export function DayBuilder({
       if (!t || Number.isNaN(t.getTime()) || t.getTime() < Date.now()) return setError("Choose a date and time in the future.");
       iso = t.toISOString();
     }
-    const num = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
-    const items: DayItemInput[] = ORDER.flatMap((slot) =>
-      ordered(slot).map((id) => {
+    // Read every number; if one can't be read, go to its page and say which exercise and box.
+    const NUMERIC: DoseField[] = ["sets", "durationMin", "distanceM", "loadKg", "restS"];
+    const LABEL: Record<DoseField, string> = { sets: "Sets", durationMin: "Minutes", distanceM: "Metres", loadKg: "Weight kg", restS: "Rest sec" };
+    const items: DayItemInput[] = [];
+    for (const slot of ORDER) {
+      for (const id of ordered(slot)) {
         const d = dose(slot, id);
-        return {
+        const vals: Partial<Record<DoseField, number | null>> = {};
+        for (const f of NUMERIC) {
+          const r = parseDose(f, d[f]);
+          if (!r.ok) {
+            setStep(STEP_OF[slot]);
+            return setError(`${nameOf(id)}, ${LABEL[f]} "${d[f]}": ${r.message}`);
+          }
+          vals[f] = r.value;
+        }
+        items.push({
           exerciseId: id,
           phase: slot === "core" ? "main" : slot,
           superset: slot === "main" || slot === "core" ? superset[id] || null : null,
-          sets: num(d.sets),
-          reps: d.reps.trim() || null,
-          durationMin: num(d.durationMin),
-          distanceM: num(d.distanceM),
-          loadKg: num(d.loadKg),
-          restS: num(d.restS),
-        };
-      }),
-    );
+          sets: vals.sets ?? null,
+          reps: d.reps.trim().slice(0, 20) || null,
+          durationMin: vals.durationMin ?? null,
+          distanceM: vals.distanceM ?? null,
+          loadKg: vals.loadKg ?? null,
+          restS: vals.restS ?? null,
+        });
+      }
+    }
     setBusy(true);
     const result = await onSave(dayName.slice(0, 40), items, parts, iso);
     if (result?.error) {
@@ -161,7 +176,12 @@ export function DayBuilder({
                 {fields.map(([k, t, ph, mode]) => (
                   <label key={k} className="text-[11px] font-semibold text-zinc-700">
                     {t}
-                    <input aria-label={`${t} for ${nameOf(id)}`} inputMode={mode} placeholder={ph} value={d[k]} onChange={(e) => setDose(slot, id, { [k]: e.target.value })} className="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-base text-zinc-900" />
+                    {(() => {
+                      const bad = k !== "reps" && !parseDose(k, d[k]).ok;
+                      return (
+                        <input aria-label={`${t} for ${nameOf(id)}`} aria-invalid={bad || undefined} inputMode={mode} placeholder={ph} value={d[k]} onChange={(e) => setDose(slot, id, { [k]: e.target.value })} className={`w-full rounded-lg border bg-white px-2 py-1.5 text-base text-zinc-900 ${bad ? "border-red-600 ring-2 ring-red-600/30" : "border-zinc-300"}`} />
+                      );
+                    })()}
                   </label>
                 ))}
                 {paired ? (
