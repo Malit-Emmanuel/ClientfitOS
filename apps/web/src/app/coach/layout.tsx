@@ -19,6 +19,7 @@ export default async function CoachLayout({ children }: { children: ReactNode })
           { href: "/coach/settings/activity", label: "Activity log", hint: "Who changed what, and when", icon: "activity" },
         ] satisfies NavItem[])
       : []),
+    { href: "/coach/settings/app-health", label: coach.role === "owner" ? "App health" : "Report a problem", hint: "Errors, slow pages and feedback", icon: "health" },
   ];
   return (
     <div className="flex min-h-screen flex-col">

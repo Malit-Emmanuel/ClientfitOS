@@ -1,0 +1,24 @@
+{
+  "name": "@clientfit/telemetry",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reports errors, slow requests and feedback to app_events for the self-improvement loop. Scrubs personal data first.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./dist/index.js",
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "^3"
+  }
+}

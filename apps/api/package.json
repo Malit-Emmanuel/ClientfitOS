@@ -4,10 +4,10 @@
   "private": true,
   "description": "ClientFit OS API and AI gateway (runs on Railway)",
   "scripts": {
-    "build": "npm run build -w @clientfit/safety --prefix ../.. && tsc -p tsconfig.json",
+    "build": "npm run build -w @clientfit/safety -w @clientfit/telemetry --prefix ../.. && tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "dev": "tsc -p tsconfig.json --watch",
-    "typecheck": "npm run build -w @clientfit/safety --prefix ../.. && tsc -p tsconfig.json --noEmit",
+    "typecheck": "npm run build -w @clientfit/safety -w @clientfit/telemetry --prefix ../.. && tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
@@ -17,7 +17,8 @@
     "@supabase/supabase-js": "^2.120.0",
     "reflect-metadata": "^0.2",
     "rxjs": "^7",
-    "@clientfit/safety": "*"
+    "@clientfit/safety": "*",
+    "@clientfit/telemetry": "*"
   },
   "devDependencies": {
     "@types/node": "^22",

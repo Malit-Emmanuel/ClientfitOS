@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 // Client records are personal data: pages that show them render per request
 // and are never cached, so component caching stays off.
 const nextConfig: NextConfig = {
-  transpilePackages: ["@clientfit/calculators"],
+  transpilePackages: ["@clientfit/calculators", "@clientfit/telemetry"],
   turbopack: {
     rules: {
       "*.css": {
